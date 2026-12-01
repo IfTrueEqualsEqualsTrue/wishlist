@@ -144,7 +144,7 @@ describe('wishes', () => {
 		const rows = Array.from({ length: ITEM_LIMITS.perList }, (_, i) => ({
 			id: crypto.randomUUID(),
 			listId: owner.listId,
-			name: `Vœu ${i}`,
+			name: `souhait ${i}`,
 			priority: 1,
 			createdAt: now,
 			updatedAt: now

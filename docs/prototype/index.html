@@ -373,7 +373,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
 (() => {
   document.documentElement.lang = 'fr';
   const KEY = 'garland-wishlist-fr-v2';
-  const ORIGIN = 'https://liste-de-voeux.pages.dev';
+  const ORIGIN = 'https://liste-de-souhaits.pages.dev';
   const NB = ' ';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -497,7 +497,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
     const mine = DB.myListId && DB.lists[DB.myListId];
     const demo = DB.lists.demo;
     const steps = [
-      ['Fais ta liste', 'Un vœu, un lien si tu veux, un prix si tu oses. Et des sapins pour dire à quel point tu y tiens.'],
+      ['Fais ta liste', 'Un souhait, un lien si tu veux, un prix si tu oses. Et des sapins pour dire à quel point tu y tiens.'],
       ['Envoie le lien', 'La famille l’ouvre, choisit son prénom, et c’est tout. Pas de compte à créer, promis.'],
       ['Fais semblant de rien', 'Ils réservent en douce ou se cotisent à plusieurs. Personne n’achète deux fois la même chose, et toi tu ne sais rien.']
     ];
@@ -508,7 +508,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
         <div class="create-wrap">${mine ? `
           <div class="tag create">
             <h2>Ta liste t’attend</h2>
-            <p class="note">${q(esc(mine.title))} · ${mine.items.length} ${mine.items.length > 1 ? 'vœux' : 'vœu'}</p>
+            <p class="note">${q(esc(mine.title))} · ${mine.items.length} ${mine.items.length > 1 ? 'souhait' : 'souhait'}</p>
             <div class="row"><a class="btn" href="#a-${mine.adminToken}">Ouvrir ma liste</a><button class="btn on-kraft ghost" type="button" data-act="copy-mine">Copier mon lien secret</button></div>
             <p class="fine">Une liste par personne. Le Père Noël a ses limites.</p>
           </div>` : `
@@ -545,9 +545,9 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
     return `
       <header class="top">
         <h1>${esc(S.title)}</h1>
-        <p class="sub">Ici, tu ne vois que tes vœux. Qui offre quoi, c’est top secret.</p>
+        <p class="sub">Ici, tu ne vois que tes souhait. Qui offre quoi, c’est top secret.</p>
         <div class="row">
-          <button class="btn" type="button" data-act="add">Ajouter un vœu</button>
+          <button class="btn" type="button" data-act="add">Ajouter un souhait</button>
           <button class="btn ghost" type="button" data-act="copy">Copier le lien pour la famille</button>
           <button class="linkish" type="button" data-act="secret">Mon lien secret</button>
         </div>
@@ -565,7 +565,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
             <button role="menuitem" type="button" data-act="check">Vérifier s’il est acheté</button>
             <button role="menuitem" type="button" class="danger" data-act="delete">Supprimer</button>
           </div>` : ''}
-        </li>`)) : `<div class="empty"><p>Ta guirlande est vide. Accroche ton premier vœu${NB}!</p><button class="btn" type="button" data-act="add">Ajouter un vœu</button></div>`}
+        </li>`)) : `<div class="empty"><p>Ta guirlande est vide. Accroche ton premier souhait${NB}!</p><button class="btn" type="button" data-act="add">Ajouter un souhait</button></div>`}
         <div class="danger-zone"><button class="linkish danger-link" type="button" data-act="delete-list">Supprimer ma liste</button></div>
       </div>`;
   }
@@ -579,7 +579,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
     return `
       <header class="top">
         <h1>${esc(S.title)}</h1>
-        <p class="sub">Réserve un vœu pour l’offrir. Les autres verront qu’il est pris, sans savoir par qui. Chut.</p>
+        <p class="sub">Réserve un souhait pour l’offrir. Les autres verront qu’il est pris, sans savoir par qui. Chut.</p>
         <div class="row me">${me ? `<span>Tu es <b>${esc(pname(me))}</b></span><button class="linkish" type="button" data-act="who">Pas ${esc(pname(me))}${NB}?</button>` : `<button class="btn ghost small" type="button" data-act="who">Choisir ton prénom</button>`}</div>
         ${legend(true)}
       </header>
@@ -693,7 +693,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
   async function shareAdmin() {
     const url = adminUrl();
     if (navigator.share) {
-      try { await navigator.share({ title: S.title, text: 'Mon lien secret pour gérer ma liste de vœux', url }); return; }
+      try { await navigator.share({ title: S.title, text: 'Mon lien secret pour gérer ma liste de souhait', url }); return; }
       catch (err) { if (err && err.name === 'AbortError') return; }
     }
     copyText(url, 'Lien copié. Colle-le dans un message ou une note pour l’ouvrir sur ton ordinateur.', '#k-admin');
@@ -709,7 +709,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
   function createdSheet() {
     openSheet(`<h3 id="sheet-title">Ta liste est accrochée${NB}!</h3>
       ${linksBody('Ce lien secret, c’est ta clé. Pas de mot de passe, pas de double. Envoie-le-toi pour ouvrir ta liste sur ton ordi, et à personne d’autre.')}
-      <div class="row"><button class="btn" type="button" data-close>Ajouter mes vœux</button></div>`);
+      <div class="row"><button class="btn" type="button" data-close>Ajouter mes souhait</button></div>`);
   }
   function secretSheet() {
     openSheet(`<h3 id="sheet-title">Tes deux liens</h3>
@@ -728,9 +728,9 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
     const editing = !!it;
     it = it || { name: '', url: '', price: null, priority: 2, note: '' };
     const priceVal = it.price != null ? (it.price / 100).toString().replace('.', ',') : '';
-    openSheet(`<h3 id="sheet-title">${editing ? 'Modifier le vœu' : 'Ajouter un vœu'}</h3>
+    openSheet(`<h3 id="sheet-title">${editing ? 'Modifier le souhait' : 'Ajouter un souhait'}</h3>
       <form id="wf" novalidate style="display:grid;gap:14px">
-        <div class="field"><label for="f-name">Vœu</label><input class="input" id="f-name" autocomplete="off" value="${esc(it.name)}" placeholder="Des chaussettes en laine, un livre, une sortie…" autofocus></div>
+        <div class="field"><label for="f-name">souhait</label><input class="input" id="f-name" autocomplete="off" value="${esc(it.name)}" placeholder="Des chaussettes en laine, un livre, une sortie…" autofocus></div>
         <fieldset class="field"><legend>Ça te fait envie à quel point${NB}?</legend>
           <div class="prio">${[1, 2, 3].map(n => `<label><input type="radio" name="prio" id="prio-${n}" value="${n}" ${it.priority === n ? 'checked' : ''}>${trees(n)}<span>${PRIO_LABEL[n]}</span></label>`).join('')}</div>
         </fieldset>
@@ -738,13 +738,13 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
         <div class="field"><label for="f-url">Lien <span class="hint">facultatif</span></label><input class="input" id="f-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" value="${esc(it.url)}" placeholder="https://"></div>
         <div class="field"><label for="f-note">Remarque <span class="hint">facultative</span></label><textarea class="input" id="f-note" placeholder="Taille, couleur, où le trouver">${esc(it.note)}</textarea></div>
         <p class="err" id="f-err" role="alert" hidden></p>
-        <div class="row"><button class="btn" type="submit">${editing ? 'Enregistrer' : 'Ajouter un vœu'}</button><button class="btn ghost" type="button" data-close>Annuler</button></div>
+        <div class="row"><button class="btn" type="submit">${editing ? 'Enregistrer' : 'Ajouter un souhait'}</button><button class="btn ghost" type="button" data-close>Annuler</button></div>
       </form>`, sh => {
       sh.querySelector('#wf').addEventListener('submit', e => {
         e.preventDefault();
         const err = m => { const el = $('#f-err'); el.textContent = m; el.hidden = false; };
         const name = $('#f-name').value.trim();
-        if (!name) return err('Donne un nom au vœu, puis enregistre.');
+        if (!name) return err('Donne un nom au souhait, puis enregistre.');
         let url = $('#f-url').value.trim();
         if (url) {
           if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
@@ -760,7 +760,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
         const note = $('#f-note').value.trim();
         if (editing) Object.assign(S.items.find(x => x.id === it.id), { name, url, price, priority, note });
         else S.items.push({ id: uid('w'), name, url, price, priority, note, createdAt: Date.now() });
-        save(); closeSheet(); render(); toast(editing ? 'Vœu modifié' : 'Vœu ajouté');
+        save(); closeSheet(); render(); toast(editing ? 'souhait modifié' : 'souhait ajouté');
       });
     });
   }
@@ -843,11 +843,11 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
       case 'delete': render(); return confirmSheet({
         title: `Supprimer ${q(esc(it.name))}${NB}?`,
         body: 'Il disparaît de la liste pour tout le monde. C’est définitif.',
-        yes: 'Supprimer le vœu', onYes: () => { removeItem(id); closeSheet(); render(); toast('Vœu supprimé'); }
+        yes: 'Supprimer le souhait', onYes: () => { removeItem(id); closeSheet(); render(); toast('souhait supprimé'); }
       });
       case 'delete-list': return confirmSheet({
         title: `Supprimer ta liste${NB}?`,
-        body: 'Tous les vœux, réservations et prénoms disparaissent, et le lien de la famille ne marchera plus. C’est définitif.',
+        body: 'Tous les souhait, réservations et prénoms disparaissent, et le lien de la famille ne marchera plus. C’est définitif.',
         yes: 'Supprimer ma liste', onYes: () => {
           delete DB.lists[S.id];
           if (DB.myListId === S.id) DB.myListId = null;
@@ -869,7 +869,7 @@ fieldset.field { border: 0; padding: 0; margin: 0; }
       case 'who': return whoSheet();
       case 'claim':
         if (!S.me) return whoSheet();
-        if (S.claims[id]) { render(); return toast('Quelqu’un vient de le prendre. Choisis un autre vœu.'); }
+        if (S.claims[id]) { render(); return toast('Quelqu’un vient de le prendre. Choisis un autre souhait.'); }
         S.claims[id] = S.me; delete S.interests[id]; wrapping = id; save(); render(); return toast(`Réservé${NB}! Motus et bouche cousue.`);
       case 'release':
         if (S.claims[id] !== S.me) return toast('Seule la personne qui l’a réservé peut le libérer.');

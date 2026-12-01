@@ -1,4 +1,4 @@
-# Liste de vœux
+# Liste de souhait
 
 A small Christmas wishlist for families. The owner lists wishes, relatives claim them in secret, and the owner never sees who bought what. It runs on Cloudflare's free tier, with no accounts.
 

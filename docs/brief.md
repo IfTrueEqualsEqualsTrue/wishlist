@@ -253,10 +253,10 @@ The landing page is the only entry point. The product has no navigation tabs: th
 
 | Where            | Text                                                                                                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Owner actions    | "Ajouter un vœu", "Copier le lien pour la famille", "Mon lien secret", "Modifier", "Marquer comme reçu", "Vérifier s'il est acheté", "Supprimer", "Supprimer ma liste"                |
+| Owner actions    | "Ajouter un souhait", "Copier le lien pour la famille", "Mon lien secret", "Modifier", "Marquer comme reçu", "Vérifier s'il est acheté", "Supprimer", "Supprimer ma liste"                |
 | Relative actions | "Réserver", "Libérer", "On se cotise ?" / "Je me cotise ✓"                                                                                                                            |
 | Relative states  | "Déjà pris", "C'est toi qui l'offres"                                                                                                                                                 |
-| Empty, owner     | "Ta guirlande est vide. Accroche ton premier vœu !"                                                                                                                                   |
+| Empty, owner     | "Ta guirlande est vide. Accroche ton premier souhait !"                                                                                                                                   |
 | Empty, relative  | "Rien d'accroché pour l'instant. Repasse bientôt !"                                                                                                                                   |
 | Spoiler check    | "Tu veux vraiment savoir ?", then "Montre-moi" or "Garder la surprise". Result: "Acheté" ("Prépare ta tête de surprise.") or "Pas encore acheté" ("Patience.")                        |
 | Name picker      | "Qui va là ?", "Pas dans la liste ? Ajoute ton prénom", "C'est moi"                                                                                                                   |
