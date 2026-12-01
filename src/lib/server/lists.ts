@@ -11,14 +11,12 @@ import {
 	newShareToken,
 	timingSafeEqual
 } from './tokens';
+import { LIST_LIMITS } from '#lib/limits.ts';
 import { messages } from '#lib/messages.ts';
 
 export { ValidationError } from './errors';
 
-export const LIMITS = {
-	ownerName: 40,
-	title: 80
-} as const;
+export const LIMITS = LIST_LIMITS;
 
 /**
  * What an owner route works with, resolved from the admin token.

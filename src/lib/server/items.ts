@@ -124,6 +124,12 @@ export async function listItems(db: Db, scope: OwnerScope | ShareScope): Promise
 	return rows as Item[];
 }
 
+/** How many wishes the list holds. Reads only `items`. */
+export async function countItems(db: Db, owner: OwnerScope): Promise<number> {
+	const [{ n }] = await db.select({ n: count() }).from(items).where(eq(items.listId, owner.listId));
+	return n;
+}
+
 /** Everything the owner page needs. No claim, interest or participant data, not even counts. */
 export async function getOwnerView(db: Db, owner: OwnerScope) {
 	return {
@@ -139,8 +145,7 @@ export async function addItem(
 	now = new Date()
 ): Promise<Item> {
 	const values = validateItem(input);
-	const [{ n }] = await db.select({ n: count() }).from(items).where(eq(items.listId, owner.listId));
-	if (n >= ITEM_LIMITS.perList) {
+	if ((await countItems(db, owner)) >= ITEM_LIMITS.perList) {
 		throw new ValidationError(messages.item.listFull(ITEM_LIMITS.perList));
 	}
 

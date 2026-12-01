@@ -5,9 +5,11 @@
  * - Admin token: 43 base62 characters, about 256 bits. Only its SHA-256 hash is stored.
  */
 
+import { ADMIN_TOKEN_LENGTH, SHARE_TOKEN_LENGTH } from '#lib/links.ts';
+
+export { ADMIN_TOKEN_LENGTH, SHARE_TOKEN_LENGTH, isAdminToken, isShareToken } from '#lib/links.ts';
+
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-export const SHARE_TOKEN_LENGTH = 22;
-export const ADMIN_TOKEN_LENGTH = 43;
 
 /** Uniform base62 string. Rejection sampling avoids modulo bias (248 = 4 × 62). */
 export function randomToken(length: number): string {
@@ -25,11 +27,6 @@ export function randomToken(length: number): string {
 
 export const newShareToken = () => randomToken(SHARE_TOKEN_LENGTH);
 export const newAdminToken = () => randomToken(ADMIN_TOKEN_LENGTH);
-
-export const isShareToken = (s: string) =>
-	new RegExp(`^[A-Za-z0-9]{${SHARE_TOKEN_LENGTH}}$`).test(s);
-export const isAdminToken = (s: string) =>
-	new RegExp(`^[A-Za-z0-9]{${ADMIN_TOKEN_LENGTH}}$`).test(s);
 
 /** SHA-256 as lowercase hex. */
 export async function sha256Hex(input: string): Promise<string> {

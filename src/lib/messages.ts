@@ -23,7 +23,7 @@ export const messages = {
 
 	/** Adding or editing a wish. */
 	item: {
-		nameRequired: 'Donne un nom à ton vœu.',
+		nameRequired: 'Donne un nom à ton souhait.',
 		nameTooLong: (max: number) => `Ce nom est un peu long. ${max} caractères maximum.`,
 		noteTooLong: (max: number) => `Cette note est un peu longue. ${max} caractères maximum.`,
 		priorityInvalid: 'Choisis entre un et trois sapins.',
@@ -33,8 +33,8 @@ export const messages = {
 		urlInvalid: 'Ce lien ne ressemble pas à une adresse web. Copie-le depuis la barre d’adresse.',
 		urlNotWeb: 'Le lien doit commencer par http:// ou https://.',
 		listFull: (max: number) =>
-			`Ta guirlande est pleine\u00a0: ${max} vœux maximum. Retire-en un pour en accrocher un autre.`,
-		notFound: 'Ce vœu n’est plus sur la liste. Recharge la page.'
+			`Ta guirlande est pleine\u00a0: ${max} souhaits maximum. Retire-en un pour en accrocher un autre.`,
+		notFound: 'Ce souhait n’est plus sur la liste. Recharge la page.'
 	},
 
 	/** "Qui va là ?", the relative's name. */
@@ -47,28 +47,113 @@ export const messages = {
 
 	/** "Réserver" and "Libérer". */
 	claim: {
-		alreadyTaken: 'Quelqu’un vient de le réserver. Choisis un autre vœu.',
-		notYours: 'Ce vœu a été réservé par quelqu’un d’autre.'
+		alreadyTaken: 'Quelqu’un vient de le réserver. Choisis un autre souhait.',
+		notYours: 'Ce souhait a été réservé par quelqu’un d’autre.'
 	},
 
 	/** "On se cotise ?" */
 	interest: {
-		alreadyClaimed: 'Ce vœu vient d’être réservé. Plus besoin de se cotiser.'
+		alreadyClaimed: 'Ce souhait vient d’être réservé. Plus besoin de se cotiser !'
 	},
 
-	/** The landing page. A placeholder until milestone 3. */
+	/** Words and notices used in several places. */
+	common: {
+		cancel: 'Annuler',
+		close: 'Fermer',
+		networkError: 'La connexion a coincé. Vérifie ton réseau et réessaie.',
+		copyFailed: 'La copie n’a pas marché ici. Le lien est sélectionné, copie-le.'
+	},
+
+	/** The landing page, `/`. */
 	landing: {
-		pageTitle: 'Liste de vœux',
+		pageTitle: 'Liste de souhaits',
 		heading: 'Psst… qu’est-ce qui te ferait plaisir\u00a0?',
-		placeholder: 'Le chantier vient de commencer. Pour l’instant, crée une liste avec'
+		intro:
+			'Accroche tes envies, envoie le lien à la famille. Ils complotent en secret, toi tu fais semblant de rien.',
+
+		/** Block 1 when this browser knows its list. */
+		mine: {
+			title: 'Ta liste t’attend',
+			summary: (title: string, wishes: number) =>
+				`«\u00a0${title}\u00a0» · ${wishes} ${wishes > 1 ? 'souhaits' : 'souhait'}`,
+			open: 'Ouvrir ma liste',
+			copySecret: 'Copier mon lien secret',
+			copyFailed: 'La copie n’a pas marché ici. Ouvre ta liste et copie ton lien depuis la page.',
+			onePerPerson: 'Une liste par personne. Le Père Noël a ses limites.'
+		},
+
+		/** Block 1 otherwise: the create form. */
+		create: {
+			title: 'Commence ta liste',
+			ownerName: 'Ton prénom',
+			ownerNamePlaceholder: 'Guillaume',
+			listTitle: 'Nom de la liste',
+			optional: 'facultatif',
+			listTitlePlaceholder: 'La liste de…',
+			submit: 'Créer ma liste',
+			submitting: 'On accroche…',
+			fine: 'Pas de compte, pas de mot de passe. Juste un lien secret, rien qu’à toi.'
+		},
+
+		/** Block 2. */
+		open: {
+			title: 'On t’a envoyé un lien\u00a0?',
+			label: 'Colle le lien ou le code',
+			submit: 'Ouvrir la liste',
+			invalid: 'Ce lien ne ressemble pas à une liste. Colle-le en entier, tel qu’on te l’a envoyé.'
+		}
+	},
+
+	/** "Ta liste est accrochée !" and, from milestone 4, "Mon lien secret". */
+	links: {
+		createdTitle: 'Ta liste est accrochée\u00a0!',
+		createdIntro:
+			'Ce lien secret, c’est ta clé. Pas de mot de passe, pas de double. Envoie-le-toi pour ouvrir ta liste sur ton ordi, et à personne d’autre.',
+		createdLoss: 'Si tu le perds, personne ne pourra te le renvoyer.',
+		bookmark: 'Ajoute cette page à tes favoris pour la retrouver.',
+		createdDone: 'Ajouter mes souhaits',
+		adminLabel: 'Ton lien secret, pour gérer ta liste',
+		shareLabel: 'Lien pour la famille',
+		sendToDevice: 'Envoyer sur un autre appareil',
+		copyAdmin: 'Copier mon lien secret',
+		copyShare: 'Copier le lien pour la famille',
+		/** Text that goes with the link in the phone's share sheet. */
+		shareText: 'Mon lien secret pour gérer ma liste de souhaits',
+		adminCopied: 'Lien secret copié. Garde-le pour toi.',
+		adminCopiedForDevice:
+			'Lien copié. Colle-le dans un message ou une note pour l’ouvrir sur ton ordinateur.',
+		shareCopied: 'Lien copié. À toi d’ameuter la famille\u00a0!'
+	},
+
+	/** The owner page, `/a/…`. */
+	owner: {
+		intro: 'Ici, tu ne vois que tes souhaits. Qui offre quoi, c’est top secret.',
+		deleteList: 'Supprimer ma liste',
+		deleteListTitle: 'Supprimer ta liste\u00a0?',
+		deleteListBody:
+			'Tous les souhaits, réservations et prénoms disparaissent, et le lien de la famille ne marchera plus. C’est définitif.',
+		listDeleted: 'Liste supprimée'
+	},
+
+	/** Error pages. Unknown links get `notFound`, which never says which part was wrong. */
+	errorPage: {
+		notFoundTitle: 'Cette liste s’est envolée',
+		notFoundBody:
+			'Le lien est peut-être incomplet, ou la liste a été supprimée. Redemande-le à la personne qui te l’a envoyé.',
+		notFoundHome: 'Créer ma propre liste',
+		otherTitle: 'Quelque chose a coincé',
+		otherBody: 'Recharge la page dans un instant.',
+		otherHome: 'Retour à l’accueil'
 	},
 
 	/** `npm run create-list`, for operations and testing. */
 	cli: {
-		usage: 'Usage\u00a0: npm run create-list "<titre>"   (ou\u00a0: npm run create-list -- --owner Anne)',
+		usage:
+			'Usage\u00a0: npm run create-list "<titre>"   (ou\u00a0: npm run create-list -- --owner Anne)',
 		/** The script lines these labels up and adds " : " and the link. */
 		adminLabel: 'Lien secret (propriétaire)',
 		shareLabel: 'Lien pour la famille',
-		dbNotReady: 'La base locale n’est pas initialisée. Lance d’abord\u00a0: npm run db:migrate:local'
+		dbNotReady:
+			'La base locale n’est pas initialisée. Lance d’abord\u00a0: npm run db:migrate:local'
 	}
 } as const;
