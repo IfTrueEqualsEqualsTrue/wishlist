@@ -7,6 +7,8 @@
   - `$lib` is gone. Import with `#lib/...` plus the file extension (`#lib/server/lists.ts`).
 - **Data access:** only through `src/lib/server/`. Owner code paths must never select from `claims`, `interests` or `participants`, except the spoiler check.
 - **UI copy** is in French, uses "tu", and follows the tone note in the brief's Copy section.
+  Every user-facing string (UI, errors, CLI output) lives in `src/lib/messages.ts`; code and
+  tests refer to its keys, never to literal French text. Write non-breaking spaces as ` `.
 - **Before you say something is done,** run `npm run check` and `npm test`.
 
 ## Status

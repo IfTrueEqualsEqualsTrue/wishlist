@@ -10,6 +10,7 @@ import { claims, items } from './db/schema';
 import { NotFoundError, ValidationError } from './errors';
 import { touchList, type OwnerScope, type ShareScope } from './lists';
 import { cleanLine, cleanText } from './text';
+import { messages } from '#lib/messages.ts';
 
 export const ITEM_LIMITS = {
 	perList: 200,
@@ -55,13 +56,13 @@ const itemOrder = [desc(items.priority), asc(items.createdAt), asc(items.id)];
  * Empty means no price. Throws `ValidationError` otherwise.
  */
 export function parsePrice(text: string | null | undefined): number | null {
-	const s = (text ?? '').replace(/[\s  €]/g, '');
+	const s = (text ?? '').replace(/[\s\u00a0\u202f€]/g, '');
 	if (!s) return null;
 	const m = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(s);
-	if (!m) throw new ValidationError('Écris le prix en chiffres, par exemple 24 ou 24,90.', 'price');
+	if (!m) throw new ValidationError(messages.item.priceInvalid, 'price');
 	const cents = Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0'));
 	if (cents > ITEM_LIMITS.priceCents) {
-		throw new ValidationError('Ce prix semble bien élevé. Vérifie-le.', 'price');
+		throw new ValidationError(messages.item.priceTooHigh, 'price');
 	}
 	return cents;
 }
@@ -71,47 +72,35 @@ export function cleanUrl(text: string | null | undefined): string | null {
 	const s = (text ?? '').trim();
 	if (!s) return null;
 	if (s.length > ITEM_LIMITS.url) {
-		throw new ValidationError(
-			`Ce lien est trop long. ${ITEM_LIMITS.url} caractères maximum.`,
-			'url'
-		);
+		throw new ValidationError(messages.item.urlTooLong(ITEM_LIMITS.url), 'url');
 	}
 	let url: URL;
 	try {
 		url = new URL(s);
 	} catch {
-		throw new ValidationError(
-			'Ce lien ne ressemble pas à une adresse web. Copie-le depuis la barre d’adresse.',
-			'url'
-		);
+		throw new ValidationError(messages.item.urlInvalid, 'url');
 	}
 	if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-		throw new ValidationError('Le lien doit commencer par http:// ou https://.', 'url');
+		throw new ValidationError(messages.item.urlNotWeb, 'url');
 	}
 	return url.href;
 }
 
 function validateItem(input: ItemInput) {
 	const name = cleanLine(input.name);
-	if (!name) throw new ValidationError('Donne un nom à ton vœu.', 'name');
+	if (!name) throw new ValidationError(messages.item.nameRequired, 'name');
 	if (name.length > ITEM_LIMITS.name) {
-		throw new ValidationError(
-			`Ce nom est un peu long. ${ITEM_LIMITS.name} caractères maximum.`,
-			'name'
-		);
+		throw new ValidationError(messages.item.nameTooLong(ITEM_LIMITS.name), 'name');
 	}
 
 	const note = cleanText(input.note) || null;
 	if (note && note.length > ITEM_LIMITS.note) {
-		throw new ValidationError(
-			`Cette note est un peu longue. ${ITEM_LIMITS.note} caractères maximum.`,
-			'note'
-		);
+		throw new ValidationError(messages.item.noteTooLong(ITEM_LIMITS.note), 'note');
 	}
 
 	const priority = input.priority;
 	if (priority !== 1 && priority !== 2 && priority !== 3) {
-		throw new ValidationError('Choisis entre un et trois sapins.', 'priority');
+		throw new ValidationError(messages.item.priorityInvalid, 'priority');
 	}
 
 	const priceCents = input.priceCents ?? null;
@@ -119,7 +108,7 @@ function validateItem(input: ItemInput) {
 		priceCents !== null &&
 		(!Number.isInteger(priceCents) || priceCents < 0 || priceCents > ITEM_LIMITS.priceCents)
 	) {
-		throw new ValidationError('Écris le prix en chiffres, par exemple 24 ou 24,90.', 'price');
+		throw new ValidationError(messages.item.priceInvalid, 'price');
 	}
 
 	return { name, note, priority, priceCents, url: cleanUrl(input.url) };
@@ -152,9 +141,7 @@ export async function addItem(
 	const values = validateItem(input);
 	const [{ n }] = await db.select({ n: count() }).from(items).where(eq(items.listId, owner.listId));
 	if (n >= ITEM_LIMITS.perList) {
-		throw new ValidationError(
-			`Ta guirlande est pleine : ${ITEM_LIMITS.perList} vœux maximum. Retire-en un pour en accrocher un autre.`
-		);
+		throw new ValidationError(messages.item.listFull(ITEM_LIMITS.perList));
 	}
 
 	const item = { id: crypto.randomUUID(), ...values };
@@ -178,7 +165,7 @@ export async function updateItem(
 		.set({ ...values, updatedAt: now })
 		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId)))
 		.returning(itemColumns);
-	if (!updated) throw new NotFoundError();
+	if (!updated) throw new NotFoundError(messages.item.notFound);
 	await touchList(db, owner.listId, now);
 	return updated as Item;
 }
@@ -197,7 +184,7 @@ export async function deleteItem(
 		.delete(items)
 		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId)))
 		.returning({ id: items.id });
-	if (deleted.length === 0) throw new NotFoundError();
+	if (deleted.length === 0) throw new NotFoundError(messages.item.notFound);
 	await touchList(db, owner.listId, now);
 }
 
@@ -216,7 +203,7 @@ export async function checkBought(
 		})
 		.from(items)
 		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId)));
-	if (!row) throw new NotFoundError();
+	if (!row) throw new NotFoundError(messages.item.notFound);
 	return { bought: row.bought === 1 };
 }
 
@@ -226,5 +213,5 @@ export async function requireItem(db: Db, listId: string, itemId: string): Promi
 		.select({ id: items.id })
 		.from(items)
 		.where(and(eq(items.id, itemId), eq(items.listId, listId)));
-	if (!row) throw new NotFoundError();
+	if (!row) throw new NotFoundError(messages.item.notFound);
 }

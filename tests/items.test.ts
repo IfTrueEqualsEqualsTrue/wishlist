@@ -16,6 +16,7 @@ import { createList, deleteList, resolveAdminToken, type OwnerScope } from '#lib
 import { purgeInactiveLists } from '#lib/server/maintenance.ts';
 import { createTestDb } from './helpers/d1';
 import { seedList } from './helpers/fixtures';
+import { messages } from '#lib/messages.ts';
 
 let t: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
@@ -45,11 +46,9 @@ describe('parsePrice', () => {
 	});
 
 	it('explains what to type otherwise', () => {
-		expect(() => parsePrice('vingt')).toThrow(
-			'Écris le prix en chiffres, par exemple 24 ou 24,90.'
-		);
-		expect(() => parsePrice('-5')).toThrow('Écris le prix en chiffres');
-		expect(() => parsePrice('24,999')).toThrow('Écris le prix en chiffres');
+		expect(() => parsePrice('vingt')).toThrow(messages.item.priceInvalid);
+		expect(() => parsePrice('-5')).toThrow(messages.item.priceInvalid);
+		expect(() => parsePrice('24,999')).toThrow(messages.item.priceInvalid);
 	});
 });
 
@@ -58,10 +57,12 @@ describe('cleanUrl', () => {
 		expect(cleanUrl(' https://example.com/a ')).toBe('https://example.com/a');
 		expect(cleanUrl('http://example.com')).toBe('http://example.com/');
 		expect(cleanUrl('')).toBeNull();
-		expect(() => cleanUrl('javascript:alert(1)')).toThrow('http:// ou https://');
-		expect(() => cleanUrl('data:text/html,hi')).toThrow('http:// ou https://');
-		expect(() => cleanUrl('example.com')).toThrow('adresse web');
-		expect(() => cleanUrl(`https://example.com/${'a'.repeat(2048)}`)).toThrow('2048');
+		expect(() => cleanUrl('javascript:alert(1)')).toThrow(messages.item.urlNotWeb);
+		expect(() => cleanUrl('data:text/html,hi')).toThrow(messages.item.urlNotWeb);
+		expect(() => cleanUrl('example.com')).toThrow(messages.item.urlInvalid);
+		expect(() => cleanUrl(`https://example.com/${'a'.repeat(2048)}`)).toThrow(
+			messages.item.urlTooLong(2048)
+		);
 	});
 });
 
@@ -89,18 +90,20 @@ describe('wishes', () => {
 	it('validate their fields with French messages', async () => {
 		const { owner } = await seedList(t.db);
 		await expect(addItem(t.db, owner, { name: '  ', priority: 2 })).rejects.toThrow(
-			'Donne un nom à ton vœu.'
+			messages.item.nameRequired
 		);
 		await expect(addItem(t.db, owner, { name: 'x'.repeat(121), priority: 2 })).rejects.toThrow(
-			'120 caractères'
+			messages.item.nameTooLong(120)
 		);
 		await expect(
 			addItem(t.db, owner, { name: 'Ok', priority: 2, note: 'x'.repeat(501) })
-		).rejects.toThrow('500 caractères');
-		await expect(addItem(t.db, owner, { name: 'Ok', priority: 4 })).rejects.toThrow('sapins');
+		).rejects.toThrow(messages.item.noteTooLong(500));
+		await expect(addItem(t.db, owner, { name: 'Ok', priority: 4 })).rejects.toThrow(
+			messages.item.priorityInvalid
+		);
 		await expect(
 			addItem(t.db, owner, { name: 'Ok', priority: 2, priceCents: 1.5 })
-		).rejects.toThrow('chiffres');
+		).rejects.toThrow(messages.item.priceInvalid);
 		await expect(
 			addItem(t.db, owner, { name: 'Ok', priority: 2, url: 'ftp://example.com' })
 		).rejects.toMatchObject({ status: 422, field: 'url' });
@@ -153,7 +156,7 @@ describe('wishes', () => {
 
 		await expect(addItem(t.db, owner, { name: 'Un de trop', priority: 1 })).rejects.toMatchObject({
 			status: 422,
-			message: expect.stringContaining('200 vœux maximum')
+			message: messages.item.listFull(200)
 		});
 	});
 });

@@ -11,6 +11,7 @@ import {
 	newShareToken,
 	timingSafeEqual
 } from './tokens';
+import { messages } from '#lib/messages.ts';
 
 export { ValidationError } from './errors';
 
@@ -42,7 +43,7 @@ export interface ShareScope {
 /** "La liste de Paul", "La liste d’Anne", "La liste d’Hugo". */
 export function defaultTitle(ownerName: string): string {
 	const elided = /^[aeiouyhàâäéèêëîïôöûüœ]/i.test(ownerName);
-	return `La liste ${elided ? 'd’' : 'de '}${ownerName}`;
+	return messages.list.defaultTitle(ownerName, elided);
 }
 
 export interface CreateListInput {
@@ -66,20 +67,14 @@ export function validateCreateListInput(input: CreateListInput) {
 	let title = cleanLine(input.title);
 
 	if (ownerName && ownerName.length > LIMITS.ownerName) {
-		throw new ValidationError(
-			`Ce prénom est un peu long. ${LIMITS.ownerName} caractères maximum.`,
-			'ownerName'
-		);
+		throw new ValidationError(messages.list.ownerNameTooLong(LIMITS.ownerName), 'ownerName');
 	}
 	if (!title) {
-		if (!ownerName) throw new ValidationError('Écris ton prénom pour créer ta liste.', 'ownerName');
+		if (!ownerName) throw new ValidationError(messages.list.ownerNameRequired, 'ownerName');
 		title = defaultTitle(ownerName);
 	}
 	if (title.length > LIMITS.title) {
-		throw new ValidationError(
-			`Ce nom de liste est un peu long. ${LIMITS.title} caractères maximum.`,
-			'title'
-		);
+		throw new ValidationError(messages.list.titleTooLong(LIMITS.title), 'title');
 	}
 	return { ownerName, title };
 }

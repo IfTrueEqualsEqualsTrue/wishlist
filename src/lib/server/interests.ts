@@ -6,6 +6,7 @@ import { ConflictError } from './errors';
 import { requireItem } from './items';
 import { touchList, type ShareScope } from './lists';
 import { requireParticipant } from './participants';
+import { messages } from '#lib/messages.ts';
 
 /**
  * Flags a wish as one to chip in on. A claimed wish takes no interest: the insert itself
@@ -31,7 +32,7 @@ export async function addInterest(
 		.select({ itemId: interests.itemId })
 		.from(interests)
 		.where(and(eq(interests.itemId, itemId), eq(interests.participantId, participantId)));
-	if (!row) throw new ConflictError('Ce vœu vient d’être réservé. Plus besoin de se cotiser.');
+	if (!row) throw new ConflictError(messages.interest.alreadyClaimed);
 	await touchList(db, share.listId, now);
 }
 

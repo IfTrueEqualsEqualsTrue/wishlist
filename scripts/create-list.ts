@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { getPlatformProxy } from 'wrangler';
 import { getDb } from '#lib/server/db/index.ts';
 import { createList, listUrls, ValidationError } from '#lib/server/lists.ts';
+import { messages } from '#lib/messages.ts';
 
 const { values, positionals } = parseArgs({
 	allowPositionals: true,
@@ -20,7 +21,7 @@ const { values, positionals } = parseArgs({
 
 const title = positionals.join(' ').trim();
 if (!title && !values.owner) {
-	console.error('Usage: npm run create-list "<titre>"   (ou: npm run create-list -- --owner Anne)');
+	console.error(messages.cli.usage);
 	process.exit(1);
 }
 
@@ -29,14 +30,16 @@ try {
 	const created = await createList(getDb(proxy.env.DB), { title, ownerName: values.owner });
 	const { adminUrl, shareUrl } = listUrls(values.origin!, created);
 	console.log(`\n  ${created.title}\n`);
-	console.log(`  Lien secret (propriétaire) : ${adminUrl}`);
-	console.log(`  Lien pour la famille       : ${shareUrl}\n`);
+	const { adminLabel, shareLabel } = messages.cli;
+	const width = Math.max(adminLabel.length, shareLabel.length);
+	console.log(`  ${adminLabel.padEnd(width)}\u00a0: ${adminUrl}`);
+	console.log(`  ${shareLabel.padEnd(width)}\u00a0: ${shareUrl}\n`);
 } catch (err) {
 	if (err instanceof ValidationError) {
 		console.error(err.message);
 		process.exitCode = 1;
 	} else if (String(err as Error).includes('no such table')) {
-		console.error('La base locale n’est pas initialisée. Lance d’abord : npm run db:migrate:local');
+		console.error(messages.cli.dbNotReady);
 		process.exitCode = 1;
 	} else {
 		throw err;

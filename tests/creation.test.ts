@@ -10,6 +10,7 @@ import { creationLimits, lists } from '#lib/server/db/schema.ts';
 import { RateLimitError, ValidationError } from '#lib/server/errors.ts';
 import { resolveAdminToken, resolveShareToken } from '#lib/server/lists.ts';
 import { createTestDb } from './helpers/d1';
+import { messages } from '#lib/messages.ts';
 
 let t: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
@@ -33,7 +34,7 @@ describe('creation limit', () => {
 		await expect(fourth).rejects.toBeInstanceOf(RateLimitError);
 		await expect(fourth).rejects.toMatchObject({
 			status: 429,
-			message: 'Trop de listes créées depuis cette connexion aujourd’hui. Réessaie demain.'
+			message: messages.list.tooManyToday
 		});
 
 		// Another connection, or the same one tomorrow, is fine.
@@ -117,7 +118,7 @@ describe('created list', () => {
 			salt,
 			now: day1
 		});
-		expect(created.title).toBe('La liste d’Hugo');
+		expect(created.title).toBe(messages.list.defaultTitle('Hugo', true));
 		expect((await resolveAdminToken(t.db, created.adminToken))?.listId).toBe(created.id);
 		expect((await resolveShareToken(t.db, created.shareToken))?.listId).toBe(created.id);
 	});

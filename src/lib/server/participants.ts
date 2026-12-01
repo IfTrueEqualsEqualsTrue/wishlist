@@ -5,6 +5,7 @@ import { participants } from './db/schema';
 import { NotFoundError, ValidationError } from './errors';
 import { touchList, type ShareScope } from './lists';
 import { cleanLine, nameKey } from './text';
+import { messages } from '#lib/messages.ts';
 
 export const PARTICIPANT_LIMITS = {
 	perList: 50,
@@ -38,12 +39,9 @@ export async function addParticipant(
 	now = new Date()
 ): Promise<Participant> {
 	const name = cleanLine(rawName);
-	if (!name) throw new ValidationError('Écris ton prénom.', 'name');
+	if (!name) throw new ValidationError(messages.participant.nameRequired, 'name');
 	if (name.length > PARTICIPANT_LIMITS.name) {
-		throw new ValidationError(
-			`Ce prénom est un peu long. ${PARTICIPANT_LIMITS.name} caractères maximum.`,
-			'name'
-		);
+		throw new ValidationError(messages.participant.nameTooLong(PARTICIPANT_LIMITS.name), 'name');
 	}
 	const key = nameKey(name);
 
@@ -58,9 +56,7 @@ export async function addParticipant(
 		.from(participants)
 		.where(eq(participants.listId, share.listId));
 	if (n >= PARTICIPANT_LIMITS.perList) {
-		throw new ValidationError(
-			`Cette liste a déjà ${PARTICIPANT_LIMITS.perList} prénoms. Choisis le tien parmi eux.`
-		);
+		throw new ValidationError(messages.participant.listFull(PARTICIPANT_LIMITS.perList));
 	}
 
 	const participant = { id: crypto.randomUUID(), name };
@@ -92,6 +88,6 @@ export async function requireParticipant(
 		.select(columns)
 		.from(participants)
 		.where(and(eq(participants.id, participantId), eq(participants.listId, share.listId)));
-	if (!row) throw new NotFoundError('On ne te retrouve pas sur cette liste. Choisis ton prénom.');
+	if (!row) throw new NotFoundError(messages.participant.notFound);
 	return row;
 }

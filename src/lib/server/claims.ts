@@ -6,6 +6,7 @@ import { ConflictError, ForbiddenError } from './errors';
 import { requireItem } from './items';
 import { touchList, type ShareScope } from './lists';
 import { requireParticipant } from './participants';
+import { messages } from '#lib/messages.ts';
 
 /**
  * Claims an unclaimed wish and clears its interest list, in one transaction.
@@ -45,7 +46,7 @@ export async function claimItem(
 	if (inserted.length === 0) {
 		const [current] = await db.select({ itemId: claims.itemId }).from(claims).where(mine);
 		if (current) return;
-		throw new ConflictError('Quelqu’un vient de le réserver. Choisis un autre vœu.');
+		throw new ConflictError(messages.claim.alreadyTaken);
 	}
 	await touchList(db, share.listId, now);
 }
@@ -71,7 +72,7 @@ export async function releaseClaim(
 			.select({ itemId: claims.itemId })
 			.from(claims)
 			.where(eq(claims.itemId, itemId));
-		if (other) throw new ForbiddenError('Ce vœu a été réservé par quelqu’un d’autre.');
+		if (other) throw new ForbiddenError(messages.claim.notYours);
 		return;
 	}
 	await touchList(db, share.listId, now);

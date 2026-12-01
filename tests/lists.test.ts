@@ -4,6 +4,7 @@ import { lists } from '#lib/server/db/schema.ts';
 import { createList, defaultTitle, listUrls, ValidationError } from '#lib/server/lists.ts';
 import { hashAdminToken } from '#lib/server/tokens.ts';
 import { createTestDb } from './helpers/d1';
+import { messages } from '#lib/messages.ts';
 
 let t: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
@@ -15,10 +16,10 @@ afterAll(async () => {
 
 describe('defaultTitle', () => {
 	it('elides before a vowel or h', () => {
-		expect(defaultTitle('Paul')).toBe('La liste de Paul');
-		expect(defaultTitle('Anne')).toBe('La liste d’Anne');
-		expect(defaultTitle('Élodie')).toBe('La liste d’Élodie');
-		expect(defaultTitle('Hugo')).toBe('La liste d’Hugo');
+		expect(defaultTitle('Paul')).toBe(messages.list.defaultTitle('Paul', false));
+		expect(defaultTitle('Anne')).toBe(messages.list.defaultTitle('Anne', true));
+		expect(defaultTitle('Élodie')).toBe(messages.list.defaultTitle('Élodie', true));
+		expect(defaultTitle('Hugo')).toBe(messages.list.defaultTitle('Hugo', true));
 	});
 });
 
@@ -27,7 +28,7 @@ describe('createList', () => {
 		const created = await createList(t.db, { ownerName: 'Anne' });
 		const [row] = await t.db.select().from(lists).where(eq(lists.id, created.id));
 
-		expect(row.title).toBe('La liste d’Anne');
+		expect(row.title).toBe(messages.list.defaultTitle('Anne', true));
 		expect(row.shareToken).toBe(created.shareToken);
 		expect(row.adminTokenHash).toBe(await hashAdminToken(created.adminToken));
 		expect(JSON.stringify(row)).not.toContain(created.adminToken);
@@ -45,13 +46,17 @@ describe('createList', () => {
 
 	it('rejects a missing name with a French message', async () => {
 		await expect(createList(t.db, { ownerName: '   ' })).rejects.toThrow(ValidationError);
-		await expect(createList(t.db, { ownerName: '' })).rejects.toThrow('Écris ton prénom');
+		await expect(createList(t.db, { ownerName: '' })).rejects.toThrow(
+			messages.list.ownerNameRequired
+		);
 	});
 
 	it('rejects names and titles that are too long', async () => {
-		await expect(createList(t.db, { ownerName: 'x'.repeat(41) })).rejects.toThrow('40 caractères');
+		await expect(createList(t.db, { ownerName: 'x'.repeat(41) })).rejects.toThrow(
+			messages.list.ownerNameTooLong(40)
+		);
 		await expect(createList(t.db, { ownerName: 'Anne', title: 'x'.repeat(81) })).rejects.toThrow(
-			'80 caractères'
+			messages.list.titleTooLong(80)
 		);
 	});
 

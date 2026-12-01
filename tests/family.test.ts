@@ -6,6 +6,7 @@ import { addInterest, removeInterest } from '#lib/server/interests.ts';
 import { addParticipant, PARTICIPANT_LIMITS } from '#lib/server/participants.ts';
 import { createTestDb } from './helpers/d1';
 import { seedList } from './helpers/fixtures';
+import { messages } from '#lib/messages.ts';
 
 let t: Awaited<ReturnType<typeof createTestDb>>;
 beforeAll(async () => {
@@ -28,7 +29,9 @@ describe('participants', () => {
 	it('validate the name', async () => {
 		const s = await seedList(t.db);
 		await expect(addParticipant(t.db, s.share, '   ')).rejects.toBeInstanceOf(ValidationError);
-		await expect(addParticipant(t.db, s.share, 'x'.repeat(41))).rejects.toThrow('40 caractères');
+		await expect(addParticipant(t.db, s.share, 'x'.repeat(41))).rejects.toThrow(
+			messages.participant.nameTooLong(40)
+		);
 	});
 
 	it('stop at 50 per list', async () => {
