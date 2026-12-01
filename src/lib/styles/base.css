@@ -1,0 +1,348 @@
+/* Page shell, type, buttons, the mantel layout, the legend and the toast. */
+
+* {
+	box-sizing: border-box;
+}
+html {
+	-webkit-text-size-adjust: 100%;
+	background: var(--night);
+}
+body {
+	margin: 0;
+	/* Transparent: html paints the night colour, so the fixed .backdrop texture shows through. */
+	background: transparent;
+	color: var(--snow);
+	font: 400 var(--step-0) / 1.5 var(--body);
+	padding-left: max(16px, env(safe-area-inset-left, 0px));
+	padding-right: max(16px, env(safe-area-inset-right, 0px));
+	padding-block: 0 96px;
+	min-height: 100%;
+	overflow-x: clip;
+}
+
+/* Woven flannel texture, a little grain, and a soft light from the top-left */
+.backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .32 -.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+		repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 6px),
+		repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.1) 0 1px, transparent 1px 6px),
+		radial-gradient(110% 60% at 10% -10%, rgba(207, 227, 232, 0.11), transparent 60%),
+		radial-gradient(80% 70% at 110% 110%, rgba(0, 0, 0, 0.35), transparent 70%);
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+	color: inherit;
+}
+a {
+	color: inherit;
+}
+:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.wrap {
+	max-width: 36rem;
+}
+
+/* Header */
+header.top {
+	display: grid;
+	gap: 12px;
+	padding-block: 16px 24px;
+}
+h1 {
+	font: 600 var(--step-3) / 1.1 var(--display);
+	margin: 0;
+	text-wrap: balance;
+	letter-spacing: 0.005em;
+	overflow-wrap: anywhere;
+}
+.sub {
+	margin: 0;
+	color: var(--snow-dim);
+	max-width: 60ch;
+}
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	align-items: center;
+}
+.me {
+	font-size: var(--step--1);
+	color: var(--snow-dim);
+}
+.me b {
+	color: var(--snow);
+	font-weight: 600;
+}
+.fine {
+	margin: 0;
+	font-size: var(--step--1);
+	color: var(--snow-dim);
+}
+
+/* Buttons */
+.btn {
+	min-height: 44px;
+	padding: 0 18px;
+	border-radius: 999px;
+	border: 2px solid transparent;
+	background: var(--cranberry);
+	color: var(--snow);
+	font-weight: 600;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	text-decoration: none;
+	transition: background 0.15s;
+}
+.btn:hover {
+	background: var(--cranberry-2);
+}
+.btn.ghost {
+	background: transparent;
+	border-color: color-mix(in srgb, var(--snow) 45%, transparent);
+}
+.btn.ghost:hover {
+	background: color-mix(in srgb, var(--snow) 10%, transparent);
+}
+/* On a kraft tag: an ink outline (with or without .ghost), filled ink when pressed. */
+.btn.on-kraft {
+	border-color: var(--kraft-ink);
+	color: var(--kraft-ink);
+	background: transparent;
+}
+.btn.on-kraft:hover {
+	background: color-mix(in srgb, var(--kraft-ink) 10%, transparent);
+}
+.btn.on-kraft[aria-pressed='true'] {
+	background: var(--kraft-ink);
+	color: var(--kraft);
+}
+.btn.small {
+	min-height: 44px;
+	padding: 0 14px;
+	font-size: var(--step--1);
+}
+.btn:disabled,
+.btn[aria-disabled='true'] {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.linkish {
+	background: none;
+	border: 0;
+	padding: 0 6px;
+	min-height: 44px;
+	color: var(--snow-dim);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+}
+.linkish:hover {
+	color: var(--snow);
+}
+.danger-link,
+.linkish.danger-link {
+	color: var(--danger-on-night);
+	padding-left: 0;
+}
+.danger-zone {
+	padding-top: 8px;
+}
+
+/* Empty state */
+.empty {
+	padding: 28px 0;
+	display: grid;
+	gap: 14px;
+	justify-items: start;
+}
+.empty p {
+	margin: 0;
+	font: 600 var(--step-1) / 1.3 var(--display);
+	max-width: 30ch;
+}
+
+.steps-title {
+	font: 600 var(--step-1) / 1.2 var(--display);
+	margin: 12px 0 4px;
+	color: var(--frost);
+}
+/* On phone the cord starts 12px above the garland: keep it clear of the heading. */
+.steps-title + .garland {
+	margin-top: 16px;
+}
+
+/* Toast: one pill at the bottom; the element stays in the page and hides when empty. */
+.toast {
+	position: fixed;
+	left: 50%;
+	translate: -50% 0;
+	bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+	z-index: 60;
+	margin: 0;
+	background: var(--snow);
+	color: var(--night);
+	padding: 12px 18px;
+	border-radius: 999px;
+	font-weight: 600;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+	width: max-content;
+	max-width: calc(100% - 32px);
+	text-align: center;
+	animation: up 0.2s ease-out;
+}
+.toast:empty {
+	display: none;
+}
+@keyframes up {
+	from {
+		transform: translateY(30px);
+		opacity: 0;
+	}
+}
+
+/* Legend ("Le code des sapins") and big tree: legend from tablet up, tree on the mantel only */
+.legend,
+.big-tree {
+	display: none;
+}
+.legend h2 {
+	font: 600 var(--step-0) / 1.2 var(--display);
+	margin: 0 0 10px;
+	color: var(--frost);
+}
+.legend ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 8px;
+}
+.legend li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: var(--snow-dim);
+	font-size: var(--step--1);
+}
+.legend .trees {
+	color: var(--kraft);
+}
+.legend .how {
+	margin: 14px 0 0;
+	color: var(--snow-dim);
+	font-size: var(--step--1);
+	max-width: 40ch;
+}
+.legend .how b {
+	color: var(--snow);
+	font-weight: 600;
+}
+
+@media (min-width: 720px) {
+	.wrap {
+		max-width: 1040px;
+	}
+	h1 {
+		font-size: 2.8rem;
+	}
+	header.top {
+		gap: 16px;
+		padding-block: 24px 28px;
+	}
+	.legend {
+		display: block;
+		padding-top: 4px;
+	}
+	.legend ul {
+		grid-auto-flow: column;
+		justify-content: start;
+		gap: 24px;
+	}
+}
+
+/* Desktop: the header becomes the sticky mantel panel, with the big tree at its foot. */
+@media (min-width: 1100px) {
+	.wrap {
+		max-width: 1500px;
+	}
+	.layout {
+		display: grid;
+		grid-template-columns: 360px minmax(0, 1fr);
+		gap: 48px;
+		align-items: start;
+	}
+	.layout > header.top {
+		position: sticky;
+		top: 16px;
+		min-height: calc(100vh - 92px);
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+		padding: 32px 28px 0;
+		border-radius: 26px 26px 0 0;
+		background:
+			repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 7px),
+			repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 7px),
+			linear-gradient(180deg, rgba(207, 227, 232, 0.05), transparent 40%), var(--night-2);
+		box-shadow:
+			0 24px 48px rgba(3, 14, 12, 0.35),
+			inset 0 1px 0 rgba(207, 227, 232, 0.08);
+	}
+	.layout > header.top h1 {
+		font-size: 3.2rem;
+	}
+	.layout > header.top > .row {
+		align-self: start;
+	}
+	.legend {
+		padding: 18px 0 0;
+		border-top: 1px solid color-mix(in srgb, var(--frost) 18%, transparent);
+	}
+	.legend ul {
+		grid-auto-flow: row;
+		gap: 10px;
+	}
+	.legend .trees {
+		min-width: 58px;
+	}
+	.big-tree {
+		display: block;
+		width: 100%;
+		/* Fills what the panel has left (the drawing sits at the bottom of that box, and is
+		   never wider than the panel), so the sticky mantel fits the viewport. */
+		flex: 1 1 0;
+		min-height: 140px;
+		padding-top: 16px;
+	}
+	.layout > .col {
+		padding-top: 40px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

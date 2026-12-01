@@ -1,0 +1,40 @@
+/* Design tokens, copied from docs/prototype/index.html. The app is dark-only. */
+
+/* Vole is used when installed; Fredoka stands in until the font file is embedded.
+   When static/fonts/vole.woff2 exists, swap the `src` line for the commented one. */
+@font-face {
+	font-family: 'Vole';
+	src: local('Vole'), local('Vole Regular'), local('Vole-Regular');
+	/* src: url('/fonts/vole.woff2') format('woff2'); */
+	font-display: swap;
+}
+
+:root {
+	--night: #12302b; /* spruce night, background */
+	--night-2: #1a3f38; /* raised night for sheets and the mantel */
+	--cord: #2f5a50; /* garland cord */
+	--cord-2: #23483f;
+	--snow: #f4f7f6; /* text, surfaces */
+	--snow-dim: #bfd0cc; /* secondary text on night */
+	--cranberry: #b3243b; /* actions */
+	--cranberry-2: #951c30;
+	--kraft: #c9a27a; /* tags */
+	--kraft-back: #b88e64; /* the reverse side of a tag */
+	--kraft-ink: #12302b; /* text on kraft */
+	--kraft-ink-2: #3e4a3f;
+	--frost: #cfe3e8; /* small accents */
+	--gold: #e8b04a; /* small accents */
+	--danger-on-night: #ffb4bf; /* error and danger text on night */
+	--shade: rgba(3, 14, 12, 0.5);
+
+	--display: 'Vole', 'Fredoka', 'Avenir Next Rounded', ui-rounded, system-ui, sans-serif;
+	--body: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+	--step--1: 0.875rem;
+	--step-0: 1rem;
+	--step-1: 1.25rem;
+	--step-2: 1.6rem;
+	--step-3: 2.1rem;
+
+	color-scheme: dark;
+}

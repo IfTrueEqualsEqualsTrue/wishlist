@@ -13,8 +13,13 @@
 	import { LIST_LIMITS } from '#lib/limits.ts';
 	import { adminPath, isAdminToken, parseListLink, sharePath } from '#lib/links.ts';
 	import { messages } from '#lib/messages.ts';
+	import { defaultTitle } from '#lib/format.ts';
+	import Garland from '#lib/components/garland/Garland.svelte';
+	import PageLayout from '#lib/components/garland/PageLayout.svelte';
 
 	const m = messages.landing;
+	const steps = messages.landingSteps;
+	const stepItems = steps.steps.map(([title, text], i) => ({ n: i + 1, title, text }));
 
 	/** `checking` until the browser has looked for `wl:owner`, to avoid flashing the form. */
 	let block1 = $state<'checking' | 'mine' | 'create'>('checking');
@@ -120,84 +125,134 @@
 	<title>{m.pageTitle}</title>
 </svelte:head>
 
-<main>
-	<h1>{m.heading}</h1>
-	<p>{m.intro}</p>
+<PageLayout headerClass="home">
+	{#snippet header()}
+		<h1>{m.heading}</h1>
+		<p class="sub">{m.intro}</p>
 
-	{#if block1 === 'mine' && mine}
-		<section aria-labelledby="mine-title">
-			<h2 id="mine-title">{m.mine.title}</h2>
-			{#if mine.title !== null && mine.wishes !== null}
-				<p>{m.mine.summary(mine.title, mine.wishes)}</p>
+		<!-- Empty while the browser checks for its own list, so the form never flashes for owners. -->
+		<div class="create-wrap">
+			{#if block1 === 'mine' && mine}
+				<section class="tag create" aria-labelledby="mine-title">
+					<h2 id="mine-title">{m.mine.title}</h2>
+					{#if mine.title !== null && mine.wishes !== null}
+						<p class="note">{m.mine.summary(mine.title, mine.wishes)}</p>
+					{/if}
+					<div class="row">
+						<a class="btn" href={adminPath(mine.keys.adminToken)}>{m.mine.open}</a>
+						<button class="btn on-kraft ghost" type="button" onclick={copyMine}>
+							{m.mine.copySecret}
+						</button>
+					</div>
+					<p class="fine">{m.mine.onePerPerson}</p>
+				</section>
+			{:else if block1 === 'create'}
+				<form class="tag create" onsubmit={create} novalidate aria-labelledby="create-title">
+					<h2 id="create-title">{m.create.title}</h2>
+					<div class="field">
+						<label for="c-name">{m.create.ownerName}</label>
+						<input
+							class="input"
+							id="c-name"
+							bind:this={ownerNameInput}
+							bind:value={ownerName}
+							autocomplete="given-name"
+							placeholder={m.create.ownerNamePlaceholder}
+							maxlength={LIST_LIMITS.ownerName}
+							required
+							aria-invalid={createError?.field === 'ownerName' || undefined}
+							aria-describedby={createError ? 'c-error' : undefined}
+						/>
+					</div>
+					<div class="field">
+						<label for="c-title">
+							{m.create.listTitle} <span class="hint">{m.create.optional}</span>
+						</label>
+						<input
+							class="input"
+							id="c-title"
+							bind:this={titleInput}
+							bind:value={listTitle}
+							autocomplete="off"
+							placeholder={ownerName.trim()
+								? defaultTitle(ownerName.trim())
+								: m.create.listTitlePlaceholder}
+							maxlength={LIST_LIMITS.title}
+							aria-invalid={createError?.field === 'title' || undefined}
+							aria-describedby={createError ? 'c-error' : undefined}
+						/>
+					</div>
+					<div class="honeypot" aria-hidden="true">
+						<input
+							type="text"
+							name="website"
+							tabindex="-1"
+							autocomplete="off"
+							bind:value={website}
+						/>
+					</div>
+					<p class="err" id="c-error" role="alert">{createError?.message ?? ''}</p>
+					<button class="btn" type="submit" disabled={creating}>
+						{creating ? m.create.submitting : m.create.submit}
+					</button>
+					<p class="fine">{m.create.fine}</p>
+				</form>
 			{/if}
-			<p>
-				<a href={adminPath(mine.keys.adminToken)}>{m.mine.open}</a>
-				<button type="button" onclick={copyMine}>{m.mine.copySecret}</button>
-			</p>
-			<p><small>{m.mine.onePerPerson}</small></p>
-		</section>
-	{:else if block1 === 'create'}
-		<form onsubmit={create} novalidate aria-labelledby="create-title">
-			<h2 id="create-title">{m.create.title}</h2>
-			<p>
-				<label for="c-name">{m.create.ownerName}</label><br />
-				<input
-					id="c-name"
-					bind:this={ownerNameInput}
-					bind:value={ownerName}
-					autocomplete="given-name"
-					placeholder={m.create.ownerNamePlaceholder}
-					maxlength={LIST_LIMITS.ownerName}
-					required
-					aria-invalid={createError?.field === 'ownerName' || undefined}
-					aria-describedby={createError ? 'c-error' : undefined}
-				/>
-			</p>
-			<p>
-				<label for="c-title">{m.create.listTitle} <small>{m.create.optional}</small></label><br />
-				<input
-					id="c-title"
-					bind:this={titleInput}
-					bind:value={listTitle}
-					autocomplete="off"
-					placeholder={m.create.listTitlePlaceholder}
-					maxlength={LIST_LIMITS.title}
-					aria-invalid={createError?.field === 'title' || undefined}
-					aria-describedby={createError ? 'c-error' : undefined}
-				/>
-			</p>
-			<div class="honeypot" aria-hidden="true">
-				<input type="text" name="website" tabindex="-1" autocomplete="off" bind:value={website} />
+		</div>
+
+		<form class="open-link" onsubmit={openList} novalidate aria-labelledby="open-title">
+			<h2 id="open-title">{m.open.title}</h2>
+			<div class="field">
+				<label for="o-link">{m.open.label}</label>
+				<div class="row">
+					<input
+						class="input"
+						id="o-link"
+						bind:value={pasted}
+						autocomplete="off"
+						autocapitalize="off"
+						spellcheck="false"
+						aria-invalid={!!openError || undefined}
+						aria-describedby={openError ? 'o-error' : undefined}
+					/>
+					<button class="btn ghost" type="submit">{m.open.submit}</button>
+				</div>
 			</div>
-			{#if createError}
-				<p id="c-error" role="alert">{createError.message}</p>
-			{/if}
-			<p>
-				<button type="submit" disabled={creating}>
-					{creating ? m.create.submitting : m.create.submit}
-				</button>
-			</p>
-			<p><small>{m.create.fine}</small></p>
+			<p class="err" id="o-error" role="alert">{openError}</p>
 		</form>
-	{/if}
+	{/snippet}
 
-	<form onsubmit={openList} novalidate aria-labelledby="open-title">
-		<h2 id="open-title">{m.open.title}</h2>
-		<p>
-			<label for="o-link">{m.open.label}</label><br />
-			<input
-				id="o-link"
-				bind:value={pasted}
-				autocomplete="off"
-				autocapitalize="off"
-				spellcheck="false"
-				aria-invalid={!!openError || undefined}
-				aria-describedby={openError ? 'o-error' : undefined}
-			/>
-			<button type="submit">{m.open.submit}</button>
-		</p>
-		{#if openError}
-			<p id="o-error" role="alert">{openError}</p>
-		{/if}
-	</form>
-</main>
+	<h2 class="steps-title">{steps.title}</h2>
+	<Garland items={stepItems} key={(step) => step.title}>
+		{#snippet tag(step)}
+			<article class="tag">
+				<span class="step">{steps.step(step.n)}</span>
+				<h2>{step.title}</h2>
+				<p class="note">{step.text}</p>
+			</article>
+		{/snippet}
+	</Garland>
+</PageLayout>
+
+<style>
+	.open-link {
+		display: grid;
+		gap: 8px;
+		max-width: 30rem;
+	}
+	.open-link h2 {
+		margin: 6px 0 0;
+		font: 600 var(--step-1) / 1.2 var(--display);
+		color: var(--frost);
+	}
+	.open-link .row {
+		flex-wrap: nowrap;
+	}
+	.open-link .input {
+		flex: 1;
+		min-width: 0;
+	}
+	.err:empty {
+		display: none;
+	}
+</style>

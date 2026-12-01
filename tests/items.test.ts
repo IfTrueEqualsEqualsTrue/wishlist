@@ -40,7 +40,7 @@ describe('parsePrice', () => {
 		expect(parsePrice('24,90')).toBe(2490);
 		expect(parsePrice('24.9')).toBe(2490);
 		expect(parsePrice('1 299 €')).toBe(129900);
-		expect(parsePrice('12,50 €')).toBe(1250);
+		expect(parsePrice('12,50\u00a0€')).toBe(1250);
 		expect(parsePrice('')).toBeNull();
 		expect(parsePrice(null)).toBeNull();
 	});

@@ -1,0 +1,160 @@
+/* Fields, inputs, the priority picker, and the bottom sheet (a <dialog>). */
+
+.field {
+	display: grid;
+	gap: 6px;
+	min-width: 0;
+}
+.field label,
+.field legend {
+	font-weight: 600;
+	font-size: var(--step--1);
+}
+.field .hint {
+	font-weight: 400;
+	color: var(--snow-dim);
+}
+fieldset.field {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+fieldset.field legend {
+	padding: 0;
+	margin-bottom: 6px;
+}
+.input {
+	min-height: 48px;
+	width: 100%;
+	border-radius: 10px;
+	border: 1.5px solid color-mix(in srgb, var(--frost) 35%, transparent);
+	background: var(--night);
+	padding: 10px 12px;
+	font-size: 16px;
+}
+.input::placeholder {
+	color: color-mix(in srgb, var(--snow-dim) 75%, transparent);
+}
+textarea.input {
+	min-height: 84px;
+	resize: vertical;
+}
+.input:focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: 1px;
+}
+.input[readonly] {
+	color: var(--snow-dim);
+}
+
+/* Priority picker: three radio cards, the chosen one turns kraft */
+.prio {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+}
+.prio label {
+	position: relative;
+	display: grid;
+	justify-items: center;
+	align-content: start;
+	gap: 4px;
+	min-height: 44px;
+	padding: 10px 4px;
+	border-radius: 10px;
+	cursor: pointer;
+	border: 1.5px solid color-mix(in srgb, var(--frost) 30%, transparent);
+	text-align: center;
+	font-weight: 400;
+}
+.prio input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.prio .trees {
+	color: var(--frost);
+}
+.prio label:has(input:checked) {
+	background: var(--kraft);
+	color: var(--night);
+	border-color: var(--kraft);
+}
+.prio label:has(input:checked) .trees {
+	color: var(--night);
+}
+.prio label:has(input:focus-visible) {
+	outline: 3px solid var(--gold);
+	outline-offset: 2px;
+}
+
+.err {
+	color: var(--danger-on-night);
+	font-size: var(--step--1);
+	font-weight: 600;
+	margin: 0;
+}
+.names {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.result {
+	font: 600 var(--step-3) / 1 var(--display);
+	color: var(--snow);
+}
+.result.bought {
+	color: var(--gold);
+}
+.keyline {
+	display: grid;
+	gap: 8px;
+}
+
+/* Bottom sheet */
+dialog.sheet {
+	/* undo the centred modal box */
+	position: fixed;
+	inset: auto 0 0;
+	margin: 0 auto;
+	width: 100%;
+	max-width: 36rem;
+	max-height: 92%;
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 0;
+	border-top: 3px solid var(--kraft);
+	border-radius: 18px 18px 0 0;
+	background: var(--night-2);
+	color: var(--snow);
+	padding: 20px max(18px, env(safe-area-inset-right, 0px))
+		calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+	box-shadow: 0 -12px 40px rgba(3, 14, 12, 0.4);
+}
+dialog.sheet[open] {
+	display: grid;
+	gap: 16px;
+	animation: up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.sheet::backdrop {
+	background: rgba(5, 18, 16, 0.6);
+}
+.sheet .sheet-title,
+.sheet h3 {
+	margin: 0;
+	font: 600 var(--step-2) / 1.15 var(--display);
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.sheet p {
+	margin: 0;
+	color: var(--snow-dim);
+	max-width: 60ch;
+}
+.sheet p.err {
+	color: var(--danger-on-night);
+}
+.sheet form {
+	display: grid;
+	gap: 14px;
+}

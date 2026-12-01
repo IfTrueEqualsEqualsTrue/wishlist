@@ -1,0 +1,365 @@
+/* Kraft gift tags: front, back, claimed (ribbon), owner menu, baubles, the create-form tag. */
+
+.tag {
+	position: relative;
+	background: var(--kraft);
+	color: var(--kraft-ink);
+	clip-path: polygon(
+		16px 0,
+		100% 0,
+		100% calc(100% - 12px),
+		calc(100% - 12px) 100%,
+		16px 100%,
+		0 calc(100% - 16px),
+		0 16px
+	);
+	padding: 16px 56px 16px 38px;
+	display: grid;
+	gap: 8px;
+	min-width: 0;
+	margin: 0;
+	/* paper fibres */
+	background-image:
+		repeating-linear-gradient(93deg, transparent 0 7px, rgba(255, 255, 255, 0.035) 7px 8px),
+		repeating-linear-gradient(2deg, transparent 0 11px, rgba(60, 30, 0, 0.03) 11px 12px);
+}
+/* string hole with a gold grommet */
+.tag::before {
+	content: '';
+	position: absolute;
+	left: 12px;
+	top: 16px;
+	width: 13px;
+	height: 13px;
+	border-radius: 50%;
+	background: var(--night);
+	box-shadow: 0 0 0 2.5px var(--gold);
+}
+.tag h2 {
+	margin: 0;
+	font: 600 var(--step-1) / 1.2 var(--display);
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+/* Gold alone is faint on kraft: the ring sits on a thin ink halo there. */
+.tag :focus-visible {
+	box-shadow: 0 0 0 2px var(--kraft-ink);
+}
+.meta {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+.price {
+	font: 600 var(--step-1) / 1 var(--display);
+	font-variant-numeric: tabular-nums;
+}
+.note {
+	margin: 0;
+	color: var(--kraft-ink-2);
+	max-width: 60ch;
+	overflow-wrap: anywhere;
+}
+.shop {
+	font-size: var(--step--1);
+	font-weight: 600;
+	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
+	justify-self: start;
+	min-height: 44px;
+	margin-block: -6px;
+	display: inline-flex;
+	align-items: center;
+}
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 4px;
+}
+.step {
+	font: 600 var(--step--1) / 1 var(--display);
+	color: var(--cranberry-2);
+}
+
+.trees {
+	display: inline-flex;
+	gap: 2px;
+	color: var(--night);
+}
+.trees svg {
+	width: 18px;
+	height: 24px;
+	display: block;
+}
+
+/* Owner menu */
+.menu-btn {
+	position: absolute;
+	right: 6px;
+	top: 6px;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	background: transparent;
+	color: var(--kraft-ink);
+	border-radius: 50%;
+	cursor: pointer;
+	z-index: 3;
+	display: grid;
+	place-items: center;
+}
+.menu-btn:hover,
+.menu-btn[aria-expanded='true'] {
+	background: rgba(18, 48, 43, 0.1);
+}
+.menu-btn:focus-visible {
+	outline-offset: -3px;
+	box-shadow: inset 0 0 0 5px var(--kraft-ink);
+	border-radius: 50%;
+}
+.menu {
+	position: absolute;
+	right: 8px;
+	top: 52px;
+	z-index: 20;
+	min-width: 220px;
+	max-width: calc(100% - 16px);
+	background: var(--snow);
+	color: var(--night);
+	border-radius: 10px;
+	padding: 6px;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+	display: grid;
+}
+.menu[hidden] {
+	display: none;
+}
+.menu button,
+.menu a {
+	min-height: 44px;
+	text-align: left;
+	border: 0;
+	background: none;
+	padding: 0 12px;
+	border-radius: 6px;
+	color: var(--night);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	text-decoration: none;
+}
+.menu button:hover,
+.menu a:hover {
+	background: #e3ecea;
+}
+.menu :focus-visible {
+	outline: 3px solid var(--gold);
+	outline-offset: -3px;
+}
+.menu hr {
+	border: 0;
+	border-top: 1px solid #d6e1de;
+	margin: 4px 6px;
+	width: auto;
+}
+.menu .danger {
+	color: var(--cranberry);
+	font-weight: 600;
+}
+
+/* Ribbon: a full cross near the bottom-right corner, never over text */
+.ribbon {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 1;
+}
+.ribbon .v {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	right: 20px;
+	width: 20px;
+	background: var(--cranberry);
+	box-shadow:
+		inset 3px 0 0 rgba(255, 255, 255, 0.12),
+		inset -3px 0 0 rgba(0, 0, 0, 0.12);
+}
+.ribbon .h {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 30px;
+	height: 16px;
+	background: var(--cranberry);
+	box-shadow:
+		inset 0 3px 0 rgba(255, 255, 255, 0.12),
+		inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+.ribbon .bow {
+	position: absolute;
+	right: 2px;
+	bottom: 14px;
+	width: 56px;
+	height: 48px;
+}
+/* A claimed front reserves room for the ribbon; its buttons sit above it. */
+.claimed .tag,
+.tag.claimed {
+	padding-bottom: 60px;
+}
+.claimed .actions,
+.tag.claimed .actions {
+	position: relative;
+	z-index: 2;
+}
+/* The one-time wrap: vertical band, then horizontal band, then the bow. */
+:is(.wrapping .ribbon, .ribbon.wrapping) .v {
+	animation: wrapV 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	transform-origin: top;
+}
+:is(.wrapping .ribbon, .ribbon.wrapping) .h {
+	animation: wrapH 0.5s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	transform-origin: right;
+}
+:is(.wrapping .ribbon, .ribbon.wrapping) .bow {
+	animation: bow 0.45s 0.65s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes wrapV {
+	from {
+		transform: scaleY(0);
+	}
+}
+@keyframes wrapH {
+	from {
+		transform: scaleX(0);
+	}
+}
+@keyframes bow {
+	from {
+		transform: scale(0) rotate(-30deg);
+		opacity: 0;
+	}
+}
+.yours {
+	font: 600 var(--step-0) / 1.2 var(--display);
+	color: var(--cranberry-2);
+	align-self: center;
+}
+
+/* Back of tag: taken by someone else. Text sits in the top-left quadrant, clear of the ribbon. */
+.tag.back {
+	background-color: var(--kraft-back);
+	padding: 16px 60px 58px 38px;
+	gap: 4px;
+}
+.tag.back .label {
+	font: 600 var(--step-1) / 1.1 var(--display);
+}
+.tag.back .what {
+	margin: 0;
+	font-size: var(--step--1);
+	color: var(--kraft-ink-2);
+	overflow-wrap: anywhere;
+}
+
+/* Bobbles: interested relatives, hanging under the tag */
+.bobbles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
+	padding: 0 0 0 38px;
+	margin-top: -2px;
+	align-items: flex-start;
+}
+.bobble {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0;
+	font-size: var(--step--1);
+}
+.bobble i {
+	width: 1.5px;
+	height: 14px;
+	background: var(--snow-dim);
+	display: block;
+}
+.bobble b {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	display: block;
+	background: var(--gold);
+	box-shadow:
+		inset -3px -3px 0 rgba(0, 0, 0, 0.18),
+		inset 2px 2px 0 rgba(255, 255, 255, 0.35);
+}
+.bobble:nth-child(3n + 2) b {
+	background: var(--frost);
+}
+.bobble:nth-child(3n + 3) b {
+	background: var(--cranberry);
+}
+.bobble span {
+	margin-top: 2px;
+	color: var(--snow);
+}
+.bobble-note {
+	flex-basis: 100%;
+	font-size: var(--step--1);
+	color: var(--snow-dim);
+	margin: 0;
+}
+
+/* Landing: the create form (or "Ta liste t'attend") is itself a big kraft tag */
+.create-wrap {
+	filter: drop-shadow(0 14px 16px var(--shade)) drop-shadow(0 2px 2px rgba(3, 14, 12, 0.35));
+	margin-block: 6px;
+}
+.tag.create {
+	padding: 20px 22px 22px 44px;
+	gap: 14px;
+}
+.tag.create h2 {
+	font-size: var(--step-2);
+}
+.create .field label,
+.create .field legend {
+	color: var(--kraft-ink);
+}
+.create .field .hint,
+.create .fine {
+	color: var(--kraft-ink-2);
+}
+.create .input {
+	background: #f6eee2;
+	color: var(--kraft-ink);
+	border-color: rgba(18, 48, 43, 0.35);
+}
+.create .input::placeholder {
+	color: #6b6a5c;
+}
+.create .err {
+	color: var(--cranberry-2);
+}
+.create .btn {
+	justify-self: start;
+}
+.preview .tag {
+	pointer-events: none;
+}
+
+@media (min-width: 720px) {
+	.create-wrap {
+		max-width: 30rem;
+	}
+}
+@media (min-width: 1100px) {
+	.layout > header.top .tag.create {
+		padding-left: 40px;
+		padding-right: 18px;
+	}
+}

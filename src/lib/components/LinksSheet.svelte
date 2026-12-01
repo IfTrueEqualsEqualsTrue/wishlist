@@ -62,20 +62,26 @@
 		<p>{paragraph}</p>
 	{/each}
 
-	<p>
-		<label for="{id}-admin">{m.adminLabel}</label><br />
-		<input id="{id}-admin" bind:this={adminInput} readonly value={adminUrl} size="60" />
-	</p>
-	<p>
-		<button type="button" onclick={sendToDevice}>{m.sendToDevice}</button>
-		<button type="button" onclick={copyAdmin}>{m.copyAdmin}</button>
-	</p>
+	<div class="keyline">
+		<div class="field">
+			<label for="{id}-admin">{m.adminLabel}</label>
+			<input class="input" id="{id}-admin" bind:this={adminInput} readonly value={adminUrl} />
+		</div>
+		<div class="row">
+			<button class="btn ghost small" type="button" onclick={sendToDevice}>{m.sendToDevice}</button>
+			<button class="btn ghost small" type="button" onclick={copyAdmin}>{m.copyAdmin}</button>
+		</div>
+	</div>
 
-	<p>
-		<label for="{id}-share">{m.shareLabel}</label><br />
-		<input id="{id}-share" bind:this={shareInput} readonly value={shareUrl} size="60" />
-	</p>
-	<p><button type="button" onclick={copyShare}>{m.copyShare}</button></p>
+	<div class="keyline">
+		<div class="field">
+			<label for="{id}-share">{m.shareLabel}</label>
+			<input class="input" id="{id}-share" bind:this={shareInput} readonly value={shareUrl} />
+		</div>
+		<div class="row">
+			<button class="btn ghost small" type="button" onclick={copyShare}>{m.copyShare}</button>
+		</div>
+	</div>
 
-	<p><button type="button" onclick={onclose}>{doneLabel}</button></p>
+	<div class="row"><button class="btn" type="button" onclick={onclose}>{doneLabel}</button></div>
 </Sheet>

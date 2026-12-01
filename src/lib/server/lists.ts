@@ -11,6 +11,7 @@ import {
 	newShareToken,
 	timingSafeEqual
 } from './tokens';
+import { defaultTitle } from '#lib/format.ts';
 import { LIST_LIMITS } from '#lib/limits.ts';
 import { messages } from '#lib/messages.ts';
 
@@ -38,11 +39,7 @@ export interface ShareScope {
 	ownerName: string | null;
 }
 
-/** "La liste de Paul", "La liste d’Anne", "La liste d’Hugo". */
-export function defaultTitle(ownerName: string): string {
-	const elided = /^[aeiouyhàâäéèêëîïôöûüœ]/i.test(ownerName);
-	return messages.list.defaultTitle(ownerName, elided);
-}
+export { defaultTitle } from '#lib/format.ts';
 
 export interface CreateListInput {
 	/** First name from the landing page. Optional only for the CLI. */

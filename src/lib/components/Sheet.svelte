@@ -1,6 +1,7 @@
 <!--
-	A modal sheet built on <dialog>: focus trap, Escape and the backdrop come from the browser.
-	Milestone 6 styles it as the prototype's bottom sheet.
+	A modal bottom sheet built on <dialog>: focus trap and Escape come from the browser.
+	Clicking the dimmed backdrop closes it too, through the same `close` event as Escape.
+	Styles: dialog.sheet in src/lib/styles/forms.css.
 -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
@@ -19,9 +20,29 @@
 		if (open && !dialog.open) dialog.showModal();
 		else if (!open && dialog.open) dialog.close();
 	});
+
+	/** A click on the ::backdrop targets the dialog itself, outside its box. */
+	function closeOnBackdrop(event: MouseEvent) {
+		if (event.target !== dialog) return;
+		const box = dialog.getBoundingClientRect();
+		const inside =
+			event.clientX >= box.left &&
+			event.clientX <= box.right &&
+			event.clientY >= box.top &&
+			event.clientY <= box.bottom;
+		if (!inside) dialog.close();
+	}
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="{id}-title" {onclose}>
-	<h2 id="{id}-title">{title}</h2>
+<!-- Keyboard users close it with Escape; the backdrop click is a pointer convenience. -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog
+	bind:this={dialog}
+	class="sheet"
+	aria-labelledby="{id}-title"
+	{onclose}
+	onclick={closeOnBackdrop}
+>
+	<h2 class="sheet-title" id="{id}-title">{title}</h2>
 	{@render children()}
 </dialog>

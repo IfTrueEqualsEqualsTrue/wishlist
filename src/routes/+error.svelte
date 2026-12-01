@@ -10,14 +10,14 @@
 	<title>{notFound ? m.notFoundTitle : m.otherTitle}</title>
 </svelte:head>
 
-<main>
+<header class="top">
 	{#if notFound}
 		<h1>{m.notFoundTitle}</h1>
-		<p>{m.notFoundBody}</p>
-		<p><a href="/">{m.notFoundHome}</a></p>
+		<p class="sub">{m.notFoundBody}</p>
+		<div class="row"><a class="btn" href="/">{m.notFoundHome}</a></div>
 	{:else}
 		<h1>{m.otherTitle}</h1>
-		<p>{m.otherBody}</p>
-		<p><a href="/">{m.otherHome}</a></p>
+		<p class="sub">{m.otherBody}</p>
+		<div class="row"><a class="btn" href="/">{m.otherHome}</a></div>
 	{/if}
-</main>
+</header>

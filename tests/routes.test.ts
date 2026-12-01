@@ -135,7 +135,11 @@ describe('/a/[adminToken]', () => {
 		const shareToken = parseListLink(data.shareUrl)!.token;
 
 		const page = await ownerLoad(event(`/a/${adminToken}`, { params: { adminToken } }));
-		expect(page).toEqual({ title: messages.list.defaultTitle('Anne', true), shareToken });
+		expect(page).toEqual({
+			title: messages.list.defaultTitle('Anne', true),
+			shareToken,
+			items: []
+		});
 		const json = JSON.stringify(page);
 		expect(json).not.toContain(adminToken);
 		expect(json).not.toContain(await hashAdminToken(adminToken));
@@ -171,11 +175,12 @@ describe('/a/[adminToken]', () => {
 });
 
 describe('/w/[shareToken]', () => {
-	it('loads the list title only', async () => {
+	it('loads the title and the anonymous view', async () => {
 		const { data } = await createViaApi({ ownerName: 'Léa' });
 		const shareToken = parseListLink(data.shareUrl)!.token;
 		const page = await familyLoad(event(`/w/${shareToken}`, { params: { shareToken } }));
-		expect(page).toEqual({ title: messages.list.defaultTitle('Léa', false) });
+		expect(page).toMatchObject({ title: messages.list.defaultTitle('Léa', false) });
+		expect(Object.keys(page as object).sort()).toEqual(['title', 'view']);
 	});
 });
 

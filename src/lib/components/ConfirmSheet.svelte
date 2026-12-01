@@ -25,8 +25,8 @@
 
 <Sheet {open} {title} {onclose}>
 	{#if body}<p>{body}</p>{/if}
-	<p>
-		<button type="button" onclick={onconfirm} disabled={busy}>{yes}</button>
-		<button type="button" onclick={onclose} disabled={busy}>{no}</button>
-	</p>
+	<div class="row">
+		<button class="btn" type="button" onclick={onconfirm} disabled={busy}>{yes}</button>
+		<button class="btn ghost" type="button" onclick={onclose} disabled={busy}>{no}</button>
+	</div>
 </Sheet>

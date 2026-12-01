@@ -46,3 +46,11 @@ export const setOwner = (keys: OwnerKeys) =>
 	write(OWNER_KEY, JSON.stringify({ adminToken: keys.adminToken, shareToken: keys.shareToken }));
 
 export const clearOwner = () => write(OWNER_KEY, null);
+
+/** The relative's participant ID on this family list ("Qui va là ?" remembers it). */
+export const getParticipant = (shareToken: string) => read(participantKey(shareToken)) || null;
+
+export const setParticipant = (shareToken: string, participantId: string) =>
+	write(participantKey(shareToken), participantId);
+
+export const clearParticipant = (shareToken: string) => write(participantKey(shareToken), null);
