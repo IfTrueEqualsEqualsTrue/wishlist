@@ -1,0 +1,909 @@
+<title>Garland Wishlist</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Fredoka:wght@500;600&display=swap">
+<style>
+/* Vole is used when installed; Fredoka stands in until the font file is embedded. */
+@font-face { font-family: "Vole"; src: local("Vole"), local("Vole Regular"), local("Vole-Regular"); }
+
+/* Layout: one left-aligned column of kraft gift tags tied to bulbs on a garland (phone);
+   swags across the screen with tags dropping from bulbs (tablet); a sticky mantel panel plus swags (desktop). */
+:root {
+  --night: #12302B;      /* spruce night, background */
+  --night-2: #1A3F38;    /* raised night for sheets and the mantel */
+  --cord: #2F5A50;       /* garland cord */
+  --cord-2: #23483F;
+  --snow: #F4F7F6;       /* text, surfaces */
+  --snow-dim: #BFD0CC;   /* secondary text on night */
+  --cranberry: #B3243B;  /* actions */
+  --cranberry-2: #951C30;
+  --kraft: #C9A27A;      /* tags */
+  --kraft-back: #B88E64; /* the reverse side of a tag */
+  --kraft-ink: #12302B;  /* text on kraft */
+  --kraft-ink-2: #3E4A3F;
+  --frost: #CFE3E8;      /* small accents */
+  --gold: #E8B04A;       /* small accents */
+  --shade: rgba(3, 14, 12, .5);
+
+  --display: "Vole", "Fredoka", "Avenir Next Rounded", ui-rounded, system-ui, sans-serif;
+  --body: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.1rem;
+
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--snow);
+  font: 400 var(--step-0)/1.5 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 96px;
+  min-height: 100%;
+}
+/* Woven flannel texture, a little grain, and a soft light from the top-left */
+.backdrop {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .32 -.09'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg, rgba(255,255,255,.022) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,.1) 0 1px, transparent 1px 6px),
+    radial-gradient(110% 60% at 10% -10%, rgba(207,227,232,.11), transparent 60%),
+    radial-gradient(80% 70% at 110% 110%, rgba(0,0,0,.35), transparent 70%);
+}
+button, input, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+
+.wrap { max-width: 36rem; }
+
+/* Prototype bar: clearly not part of the product */
+.proto {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding-block: 10px; margin-bottom: 8px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--frost) 35%, transparent);
+  font-size: var(--step--1); color: var(--snow-dim);
+}
+.proto strong { color: var(--frost); font-weight: 600; margin-right: auto; }
+.seg { display: inline-flex; border: 1px solid color-mix(in srgb, var(--frost) 40%, transparent); border-radius: 999px; padding: 2px; }
+.seg a {
+  min-height: 36px; display: inline-flex; align-items: center; padding: 0 11px;
+  border-radius: 999px; text-decoration: none; color: var(--snow-dim);
+}
+.seg a[aria-current="page"] { background: var(--frost); color: var(--night); font-weight: 600; }
+.linkish {
+  background: none; border: 0; padding: 0 6px; min-height: 36px; color: var(--snow-dim);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; display: inline-flex; align-items: center;
+}
+.linkish.danger-link { color: #FFB4BF; padding-left: 0; }
+
+/* Header */
+header.top { display: grid; gap: 12px; padding-block: 16px 24px; }
+h1 {
+  font: 600 var(--step-3)/1.1 var(--display); margin: 0; text-wrap: balance;
+  letter-spacing: 0.005em;
+}
+.sub { margin: 0; color: var(--snow-dim); max-width: 60ch; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.btn {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid transparent;
+  background: var(--cranberry); color: var(--snow); font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+  transition: background .15s;
+}
+.btn:hover { background: var(--cranberry-2); }
+.btn.ghost { background: transparent; border-color: color-mix(in srgb, var(--snow) 45%, transparent); }
+.btn.ghost:hover { background: color-mix(in srgb, var(--snow) 10%, transparent); }
+.btn.on-kraft.ghost { border-color: var(--kraft-ink); color: var(--kraft-ink); }
+.btn.on-kraft.ghost:hover { background: color-mix(in srgb, var(--kraft-ink) 10%, transparent); }
+.btn.on-kraft.ghost[aria-pressed="true"] { background: var(--kraft-ink); color: var(--kraft); }
+.btn.small { min-height: 44px; padding: 0 14px; font-size: var(--step--1); }
+
+.me { font-size: var(--step--1); color: var(--snow-dim); }
+.me b { color: var(--snow); font-weight: 600; }
+.fine { margin: 0; font-size: var(--step--1); color: var(--snow-dim); }
+
+/* Garland: a twisted cord. Bulbs belong to the tags, one per tag. */
+.garland { position: relative; padding-left: 46px; display: grid; gap: 30px; padding-block: 14px 24px; list-style: none; margin: 0; }
+.garland::before {
+  content: ""; position: absolute; left: 13px; top: -12px; bottom: 0; width: 5px; border-radius: 3px;
+  background: repeating-linear-gradient(155deg, var(--cord) 0 5px, var(--cord-2) 5px 9px);
+}
+
+/* Shadows: clip-path removes box-shadow, so the hanging element casts it */
+.hang {
+  position: relative; transform-origin: -30px -8px; --bulb: var(--gold);
+  filter: drop-shadow(0 12px 12px var(--shade)) drop-shadow(0 2px 2px rgba(3,14,12,.35));
+}
+.hang .string {
+  position: absolute; left: -38px; top: -16px; width: 60px; height: 50px; overflow: visible;
+  z-index: 2; pointer-events: none;
+}
+.string .glow { fill: var(--bulb); opacity: .22; }
+.string .glass { fill: var(--bulb); }
+.hang.swing { animation: swing 1.6s cubic-bezier(.3,.6,.3,1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes swing {
+  0% { transform: rotate(0deg); }
+  18% { transform: rotate(3.2deg); }
+  42% { transform: rotate(-2.2deg); }
+  66% { transform: rotate(1deg); }
+  84% { transform: rotate(-.4deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Tag */
+.tag {
+  position: relative; background: var(--kraft); color: var(--kraft-ink);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 16px 100%, 0 calc(100% - 16px), 0 16px);
+  padding: 16px 56px 16px 38px;
+  display: grid; gap: 8px; min-width: 0;
+  background-image:
+    repeating-linear-gradient(93deg, transparent 0 7px, rgba(255,255,255,.035) 7px 8px),
+    repeating-linear-gradient(2deg, transparent 0 11px, rgba(60,30,0,.03) 11px 12px);
+}
+.tag::before { /* string hole with a gold grommet */
+  content: ""; position: absolute; left: 12px; top: 16px; width: 13px; height: 13px; border-radius: 50%;
+  background: var(--night); box-shadow: 0 0 0 2.5px var(--gold);
+}
+.tag h2 {
+  margin: 0; font: 600 var(--step-1)/1.2 var(--display); text-wrap: balance; overflow-wrap: anywhere;
+}
+.meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.price { font: 600 var(--step-1)/1 var(--display); font-variant-numeric: tabular-nums; }
+.note { margin: 0; color: var(--kraft-ink-2); max-width: 60ch; overflow-wrap: anywhere; }
+.shop { font-size: var(--step--1); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; justify-self: start; min-height: 32px; display: inline-flex; align-items: center; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.step { font: 600 var(--step--1)/1 var(--display); color: var(--cranberry-2); }
+
+.trees { display: inline-flex; gap: 2px; color: var(--night); }
+.trees svg { width: 18px; height: 24px; display: block; }
+
+/* Owner menu */
+.menu-btn {
+  position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; background: transparent;
+  color: var(--kraft-ink); border-radius: 50%; cursor: pointer; z-index: 3; display: grid; place-items: center;
+}
+.menu-btn:hover { background: rgba(18,48,43,.1); }
+.menu {
+  position: absolute; right: 8px; top: 52px; z-index: 20; min-width: 220px;
+  background: var(--snow); color: var(--night); border-radius: 10px; padding: 6px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); display: grid;
+}
+.drop .menu { top: 70px; right: 18px; }
+.menu button {
+  min-height: 44px; text-align: left; border: 0; background: none; padding: 0 12px; border-radius: 6px;
+  color: var(--night); cursor: pointer;
+}
+.menu button:hover { background: #E3ECEA; }
+.menu hr { border: 0; border-top: 1px solid #D6E1DE; margin: 4px 6px; width: auto; }
+.menu .danger { color: var(--cranberry); font-weight: 600; }
+
+/* Ribbon: a full cross near the bottom-right corner, never over text */
+.ribbon { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.ribbon .v { position: absolute; top: 0; bottom: 0; right: 20px; width: 20px; background: var(--cranberry);
+  box-shadow: inset 3px 0 0 rgba(255,255,255,.12), inset -3px 0 0 rgba(0,0,0,.12); }
+.ribbon .h { position: absolute; left: 0; right: 0; bottom: 30px; height: 16px; background: var(--cranberry);
+  box-shadow: inset 0 3px 0 rgba(255,255,255,.12), inset 0 -3px 0 rgba(0,0,0,.12); }
+.ribbon .bow { position: absolute; right: 2px; bottom: 14px; width: 56px; height: 48px; }
+.claimed .tag { padding-bottom: 60px; }
+.claimed .actions { position: relative; z-index: 2; }
+.wrapping .ribbon .v { animation: wrapV .55s cubic-bezier(.2,.7,.2,1) both; transform-origin: top; }
+.wrapping .ribbon .h { animation: wrapH .5s .3s cubic-bezier(.2,.7,.2,1) both; transform-origin: right; }
+.wrapping .ribbon .bow { animation: bow .45s .65s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes wrapV { from { transform: scaleY(0); } }
+@keyframes wrapH { from { transform: scaleX(0); } }
+@keyframes bow { from { transform: scale(0) rotate(-30deg); opacity: 0; } }
+.yours { font: 600 var(--step-0)/1.2 var(--display); color: var(--cranberry-2); align-self: center; }
+
+/* Back of tag: taken by someone else. Text sits in the top-left quadrant, clear of the ribbon. */
+.tag.back { background-color: var(--kraft-back); padding: 16px 60px 58px 38px; gap: 4px; }
+.tag.back .label { font: 600 var(--step-1)/1.1 var(--display); }
+.tag.back .what { margin: 0; font-size: var(--step--1); color: var(--kraft-ink-2); overflow-wrap: anywhere; }
+
+/* Bobbles: interested relatives */
+.bobbles { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 0 0 0 38px; margin-top: -2px; align-items: flex-start; }
+.bobble { display: flex; flex-direction: column; align-items: center; gap: 0; font-size: var(--step--1); }
+.bobble i { width: 1.5px; height: 14px; background: var(--snow-dim); display: block; }
+.bobble b {
+  width: 16px; height: 16px; border-radius: 50%; display: block; background: var(--gold);
+  box-shadow: inset -3px -3px 0 rgba(0,0,0,.18), inset 2px 2px 0 rgba(255,255,255,.35);
+}
+.bobble:nth-child(3n+2) b { background: var(--frost); }
+.bobble:nth-child(3n+3) b { background: var(--cranberry); }
+.bobble span { margin-top: 2px; color: var(--snow); }
+.bobble-note { flex-basis: 100%; font-size: var(--step--1); color: var(--snow-dim); margin: 0; }
+
+/* Empty */
+.empty { padding: 28px 0; display: grid; gap: 14px; justify-items: start; }
+.empty p { margin: 0; font: 600 var(--step-1)/1.3 var(--display); }
+.danger-zone { padding-top: 8px; }
+
+/* Landing: the create form is itself a big kraft tag */
+.create-wrap { filter: drop-shadow(0 14px 16px var(--shade)) drop-shadow(0 2px 2px rgba(3,14,12,.35)); margin-block: 6px; }
+.tag.create { padding: 20px 22px 22px 44px; gap: 14px; }
+.tag.create h2 { font-size: var(--step-2); }
+.create .field label { color: var(--kraft-ink); }
+.create .field .hint, .create .fine { color: var(--kraft-ink-2); }
+.preview .tag { pointer-events: none; }
+.create .input { background: #F6EEE2; color: var(--kraft-ink); border-color: rgba(18,48,43,.35); }
+.create .input::placeholder { color: #7B7A6C; }
+.create .err { color: var(--cranberry-2); }
+.create .btn { justify-self: start; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.steps-title { font: 600 var(--step-1)/1.2 var(--display); margin: 12px 0 4px; color: var(--frost); }
+
+/* Sheet */
+.scrim { position: fixed; inset: 0; background: rgba(5,18,16,.6); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet {
+  width: 100%; max-width: 36rem; max-height: 92%; overflow: auto;
+  background: var(--night-2); color: var(--snow); border-radius: 18px 18px 0 0;
+  padding: 20px max(18px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  display: grid; gap: 16px; animation: up .25s cubic-bezier(.2,.8,.2,1);
+  border-top: 3px solid var(--kraft);
+}
+@keyframes up { from { transform: translateY(30px); opacity: 0; } }
+.sheet h3 { margin: 0; font: 600 var(--step-2)/1.15 var(--display); text-wrap: balance; }
+.sheet p { margin: 0; color: var(--snow-dim); max-width: 60ch; }
+.field { display: grid; gap: 6px; }
+.field label, .field legend { font-weight: 600; font-size: var(--step--1); }
+.field .hint { font-weight: 400; color: var(--snow-dim); }
+.input {
+  min-height: 48px; width: 100%; border-radius: 10px; border: 1.5px solid color-mix(in srgb, var(--frost) 35%, transparent);
+  background: var(--night); padding: 10px 12px; font-size: 16px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; }
+fieldset.field { border: 0; padding: 0; margin: 0; }
+.prio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.prio label {
+  display: grid; justify-items: center; gap: 4px; padding: 10px 4px; border-radius: 10px; cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--frost) 30%, transparent); text-align: center; font-weight: 400;
+}
+.prio input { position: absolute; opacity: 0; pointer-events: none; }
+.prio .trees { color: var(--frost); }
+.prio label:has(input:checked) { background: var(--kraft); color: var(--night); border-color: var(--kraft); }
+.prio label:has(input:checked) .trees { color: var(--night); }
+.prio label:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+.err { color: #FFB4BF; font-size: var(--step--1); font-weight: 600; margin: 0; }
+.names { display: flex; flex-wrap: wrap; gap: 8px; }
+.result { font: 600 var(--step-3)/1 var(--display); color: var(--snow); }
+.result.bought { color: var(--gold); }
+.keyline { display: grid; gap: 8px; }
+
+/* Toast */
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+  background: var(--snow); color: var(--night); padding: 12px 18px; border-radius: 999px; font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35); max-width: calc(100% - 32px); text-align: center;
+  animation: up .2s ease-out;
+}
+
+/* Legend and big tree: shown from tablet up */
+.legend, .big-tree { display: none; }
+.legend h2 { font: 600 var(--step-0)/1.2 var(--display); margin: 0 0 10px; color: var(--frost); }
+.legend ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.legend li { display: flex; align-items: center; gap: 10px; color: var(--snow-dim); font-size: var(--step--1); }
+.legend .trees { color: var(--kraft); }
+.legend .how { margin: 14px 0 0; color: var(--snow-dim); font-size: var(--step--1); max-width: 40ch; }
+.legend .how b { color: var(--snow); font-weight: 600; }
+
+/* Swags: tablet and desktop. Tags drop straight down from a bulb at the low point of each scallop. */
+.swags { display: grid; gap: 30px; padding-block: 4px 32px; }
+.swag-row { position: relative; }
+.swag { display: block; width: 100%; height: 40px; overflow: visible; filter: drop-shadow(0 4px 3px rgba(3,14,12,.4)); }
+.swag .cord { fill: none; stroke: var(--cord); stroke-width: 5; stroke-linecap: round; }
+.swag .twist { fill: none; stroke: var(--cord-2); stroke-width: 5; stroke-dasharray: 4 6; }
+.hook { position: absolute; top: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); transform: translateX(-50%); box-shadow: 0 0 0 2.5px var(--night); }
+.swag-tags { list-style: none; margin: -14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); align-items: start; }
+.hang.drop { padding: 26px 14px 0; transform-origin: 50% 0; }
+.drop .string { left: 50%; top: -4px; width: 30px; height: 48px; transform: translateX(-50%); }
+.drop .tag {
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 16px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 16px);
+  padding: 46px 56px 20px 22px;
+}
+.drop .tag::before { left: 50%; top: 12px; transform: translateX(-50%); }
+.drop .tag.back { padding: 46px 60px 60px 22px; }
+.drop.claimed .tag { padding-bottom: 62px; }
+.drop .bobbles { padding-left: 22px; }
+
+@media (min-width: 720px) {
+  .wrap { max-width: 1040px; }
+  h1 { font-size: 2.8rem; }
+  header.top { gap: 16px; padding-block: 24px 28px; }
+  .legend { display: block; padding-top: 4px; }
+  .legend ul { grid-auto-flow: column; justify-content: start; gap: 24px; }
+  .create-wrap { max-width: 30rem; }
+}
+
+@media (min-width: 1100px) {
+  .wrap { max-width: 1500px; }
+  .layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .layout > header.top {
+    position: sticky; top: 16px; min-height: calc(100vh - 92px);
+    align-content: start; gap: 18px; padding: 32px 28px 0; border-radius: 26px 26px 0 0;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 1px, transparent 1px 7px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,.09) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, rgba(207,227,232,.05), transparent 40%),
+      var(--night-2);
+    box-shadow: 0 24px 48px rgba(3,14,12,.35), inset 0 1px 0 rgba(207,227,232,.08);
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .layout > header.top h1 { font-size: 3.2rem; }
+  .legend { padding: 18px 0 0; border-top: 1px solid color-mix(in srgb, var(--frost) 18%, transparent); }
+  .legend ul { grid-auto-flow: row; gap: 10px; }
+  .legend .trees { min-width: 58px; }
+  .big-tree { display: block; width: 100%; max-height: 300px; align-self: end; margin-top: 16px; }
+  .layout > .col { padding-top: 40px; }
+  .home .tag.create { padding-left: 40px; padding-right: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div class="backdrop" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="proto" role="region" aria-label="Commandes du prototype">
+    <strong>Prototype</strong>
+    <nav class="seg" aria-label="Aller à">
+      <a href="#home" id="nav-home">Accueil</a>
+      <a href="#owner" id="nav-owner">Propriétaire</a>
+      <a href="#relative" id="nav-relative">Famille</a>
+    </nav>
+    <button class="linkish" id="reset" type="button">Réinitialiser</button>
+  </div>
+  <main id="app"></main>
+</div>
+<div id="layer"></div>
+
+<script>
+(() => {
+  document.documentElement.lang = 'fr';
+  const KEY = 'garland-wishlist-fr-v2';
+  const ORIGIN = 'https://liste-de-voeux.pages.dev';
+  const NB = ' ';
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const q = s => `«${NB}${s}${NB}»`;
+  const uid = p => p + Math.random().toString(36).slice(2, 9);
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const token = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => ALPHA[b % 62]).join(''); };
+  const deOf = name => /^[aeiouyhàâäéèêëîïôöûüœ]/i.test(name) ? `d’${name}` : `de ${name}`;
+
+  function seed() {
+    const now = Date.now();
+    return {
+      id: 'demo',
+      title: 'La liste de Guillaume',
+      adminToken: 'Gd8xQ2mLr7TzK4vWp9NsB3yHc6FjA1eUo5RtXk0aMw',
+      shareToken: 'k7Qm2vXa9LpR4tWz8NcE1h',
+      createdAt: now - 1e7,
+      items: [
+        { id: 'w1', name: 'Sac de rando, 20' + NB + 'L', url: 'https://www.example.com/sac', price: 8900, priority: 3, note: 'Léger, pour les balades du week-end. Couleur sombre.', createdAt: now - 9e6 },
+        { id: 'w2', name: 'Cafetière filtre en verre', url: '', price: 6400, priority: 3, note: 'Carafe en verre plutôt qu’en céramique.', createdAt: now - 8e6 },
+        { id: 'w3', name: 'Bonnet en laine mérinos', url: 'https://www.example.com/bonnet', price: 3500, priority: 2, note: 'Vert ou gris, sans pompon.', createdAt: now - 7e6 },
+        { id: 'w4', name: 'Un jeu de société coopératif', url: '', price: null, priority: 2, note: 'De 2 à 4 joueurs. Surprends-moi.', createdAt: now - 6e6 },
+        { id: 'w5', name: 'L’Arbre-monde, Richard Powers', url: '', price: 1250, priority: 1, note: 'Le format poche, c’est parfait.', createdAt: now - 5e6 }
+      ],
+      participants: [{ id: 'p1', name: 'Mamie' }, { id: 'p2', name: 'Julie' }, { id: 'p3', name: 'Thomas' }],
+      claims: { w2: 'p2' },
+      interests: { w1: ['p1', 'p3'] },
+      me: null
+    };
+  }
+  /* Prototype store: several lists, plus what this browser remembers (its own admin list). */
+  function seedDB() { const demo = seed(); return { lists: { [demo.id]: demo }, myListId: null, current: demo.id }; }
+
+  let DB, S;
+  function load() {
+    try { const raw = localStorage.getItem(KEY); DB = raw ? JSON.parse(raw) : seedDB(); } catch { DB = seedDB(); }
+    if (!DB.lists[DB.current]) DB.current = Object.keys(DB.lists)[0] || null;
+    S = DB.lists[DB.current] || null;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch {} }
+  load();
+
+  let firstRender = true;
+  let wrapping = null;
+  let openMenu = null;
+  let justCreated = false;
+  const gateOk = {};
+
+  const fmtPrice = c => c == null ? '' : new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(c / 100);
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+  const pname = id => (S.participants.find(p => p.id === id) || {}).name || 'Quelqu’un';
+  const sorted = () => [...S.items].sort((a, b) => b.priority - a.priority || a.createdAt - b.createdAt);
+  const shareUrl = (L = S) => `${ORIGIN}/w/${L.shareToken}`;
+  const adminUrl = (L = S) => `${ORIGIN}/a/${L.adminToken}`;
+
+  const TREE = '<svg viewBox="0 0 20 26" aria-hidden="true"><path fill="currentColor" d="M10 1 15.5 9H4.5Z M10 5.5 17 15H3Z M10 10.5 19 21.5H1Z"/><rect x="8.4" y="21.5" width="3.2" height="4" fill="currentColor"/></svg>';
+  const trees = n => `<span class="trees" role="img" aria-label="Priorité ${n} sur 3">${TREE.repeat(n)}</span>`;
+  const PRIO_LABEL = { 1: 'Ce serait sympa', 2: 'Ça me ferait plaisir', 3: 'J’en rêve' };
+
+  /* Phone: the tag's own bulb sits on the cord; the string runs from the bulb's centre to the grommet. */
+  const STRING = `<svg class="string" viewBox="0 0 60 50" aria-hidden="true">
+    <path d="M7.5 16.5 C 24 16.5, 38 25, 56.5 38.5" fill="none" stroke="#F4F7F6" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/>
+    <circle class="glow" cx="7.5" cy="16" r="11"/>
+    <rect x="4" y="5" width="7" height="6" rx="1.5" fill="#1B3A33" stroke="#0C221E" stroke-width="1"/>
+    <ellipse class="glass" cx="7.5" cy="16.5" rx="5.5" ry="6.5"/>
+    <ellipse cx="5.6" cy="14.4" rx="1.6" ry="2.4" fill="#fff" opacity=".55"/>
+    <circle cx="13" cy="16.5" r="1.6" fill="#F4F7F6"/>
+  </svg>`;
+  /* Wide screens: the bulb hangs from the swag; the string drops straight from its centre to the grommet. */
+  const DROP_STRING = `<svg class="string" viewBox="0 0 30 48" aria-hidden="true">
+    <path d="M15 15 V 44.5" stroke="#F4F7F6" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/>
+    <circle class="glow" cx="15" cy="15" r="11"/>
+    <rect x="11.5" y="0" width="7" height="6.5" rx="1.5" fill="#1B3A33" stroke="#0C221E" stroke-width="1"/>
+    <ellipse class="glass" cx="15" cy="14.5" rx="5.5" ry="6.5"/>
+    <ellipse cx="13.1" cy="12.4" rx="1.6" ry="2.4" fill="#fff" opacity=".55"/>
+  </svg>`;
+  const BIG_TREE = `<svg class="big-tree" viewBox="0 0 200 230" aria-hidden="true">
+        <path d="M100 18 140 82H60Z" fill="#2F5A50"/><path d="M100 52 162 140H38Z" fill="#2A5248"/><path d="M100 98 186 206H14Z" fill="#23483F"/>
+        <rect x="90" y="206" width="20" height="22" rx="2" fill="#C9A27A"/>
+        <path d="M100 2l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5-9.4-5-9.4 5 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#E8B04A"/>
+        <circle cx="78" cy="122" r="5" fill="#B3243B"/><circle cx="128" cy="170" r="5" fill="#E8B04A"/><circle cx="118" cy="74" r="4" fill="#CFE3E8"/><circle cx="62" cy="182" r="4" fill="#CFE3E8"/><circle cx="146" cy="128" r="4" fill="#B3243B"/>
+      </svg>`;
+  const BULBS = ['gold', 'cranberry', 'frost'];
+  const cols = () => innerWidth >= 1380 ? 3 : innerWidth >= 720 ? 2 : 1;
+
+  function garland(lis) {
+    const n = cols();
+    if (n === 1) return `<ul class="garland" role="list">${lis.join('')}</ul>`;
+    const rows = [];
+    for (let i = 0; i < lis.length; i += n) rows.push(lis.slice(i, i + n));
+    const d = Array.from({ length: n }, (_, i) => `M${i * 100} 6 Q ${i * 100 + 50} 46 ${(i + 1) * 100} 6`).join(' ');
+    const hooks = Array.from({ length: n + 1 }, (_, i) => `<span class="hook" style="left:${(i * 100) / n}%"></span>`).join('');
+    return `<div class="swags">${rows.map(r => `<div class="swag-row" style="--cols:${n}">
+      <svg class="swag" viewBox="0 0 ${n * 100} 40" preserveAspectRatio="none" aria-hidden="true"><path class="cord" d="${d}" vector-effect="non-scaling-stroke"/><path class="twist" d="${d}" vector-effect="non-scaling-stroke"/></svg>${hooks}
+      <ul class="swag-tags" role="list">${r.join('')}</ul></div>`).join('')}</div>`;
+  }
+
+  function legend(rel) {
+    return `<section class="legend" aria-labelledby="lg-title">
+        <h2 id="lg-title">Le code des sapins</h2>
+        <ul>${[3, 2, 1].map(n => `<li>${trees(n)}<span>${PRIO_LABEL[n]}</span></li>`).join('')}</ul>
+        ${rel ? `<p class="how"><b>Réserver</b>, c’est l’offrir toi-même. <b>On se cotise${NB}?</b>, c’est pour un cadeau à plusieurs.</p>` : ''}
+      </section>${BIG_TREE}`;
+  }
+
+  function wishBody(it) {
+    return `
+      <h2>${esc(it.name)}</h2>
+      <div class="meta">${trees(it.priority)}${it.price != null ? `<span class="price">${fmtPrice(it.price)}</span>` : ''}</div>
+      ${it.note ? `<p class="note">${esc(it.note)}</p>` : ''}
+      ${it.url ? `<a class="shop" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${esc(host(it.url))} ↗</a>` : ''}`;
+  }
+
+  function hangOpen(it, i, extra = '') {
+    const wide = cols() > 1;
+    return `<li class="hang${wide ? ' drop' : ''}${firstRender ? ' swing' : ''}${extra}" style="--i:${i};--bulb:var(--${BULBS[i % 3]})" data-id="${it.id}">${wide ? DROP_STRING : STRING}`;
+  }
+
+  /* ---------- Landing ---------- */
+  function renderHome() {
+    const mine = DB.myListId && DB.lists[DB.myListId];
+    const demo = DB.lists.demo;
+    const steps = [
+      ['Fais ta liste', 'Un vœu, un lien si tu veux, un prix si tu oses. Et des sapins pour dire à quel point tu y tiens.'],
+      ['Envoie le lien', 'La famille l’ouvre, choisit son prénom, et c’est tout. Pas de compte à créer, promis.'],
+      ['Fais semblant de rien', 'Ils réservent en douce ou se cotisent à plusieurs. Personne n’achète deux fois la même chose, et toi tu ne sais rien.']
+    ];
+    return `
+      <header class="top home">
+        <h1>Psst… qu’est-ce qui te ferait plaisir${NB}?</h1>
+        <p class="sub">Accroche tes envies, envoie le lien à la famille. Ils complotent en secret, toi tu fais semblant de rien.</p>
+        <div class="create-wrap">${mine ? `
+          <div class="tag create">
+            <h2>Ta liste t’attend</h2>
+            <p class="note">${q(esc(mine.title))} · ${mine.items.length} ${mine.items.length > 1 ? 'vœux' : 'vœu'}</p>
+            <div class="row"><a class="btn" href="#a-${mine.adminToken}">Ouvrir ma liste</a><button class="btn on-kraft ghost" type="button" data-act="copy-mine">Copier mon lien secret</button></div>
+            <p class="fine">Une liste par personne. Le Père Noël a ses limites.</p>
+          </div>` : `
+          <form class="tag create" id="cf" novalidate>
+            <h2>Commence ta liste</h2>
+            <div class="field"><label for="c-name">Ton prénom</label><input class="input" id="c-name" autocomplete="given-name" placeholder="Guillaume"></div>
+            <div class="field"><label for="c-title">Nom de la liste <span class="hint">facultatif</span></label><input class="input" id="c-title" autocomplete="off" placeholder="La liste de…"></div>
+            <input type="text" id="c-web" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+            <p class="err" id="c-err" role="alert" hidden></p>
+            <button class="btn" type="submit">Créer ma liste</button>
+            <p class="fine">Pas de compte, pas de mot de passe. Juste un lien secret, rien qu’à toi.</p>
+          </form>`}
+        </div>
+        ${demo ? `<div><a class="linkish" style="padding-left:0" href="#w-${demo.shareToken}">Jeter un œil à la liste de Guillaume</a></div>` : '<div></div>'}
+        ${BIG_TREE}
+      </header>
+      <div class="col">
+        <h2 class="steps-title">Le plan, en trois temps</h2>
+        ${garland(steps.map(([t, d], i) => `${hangOpen({ id: 'step' + i }, i)}<article class="tag"><span class="step">Étape ${i + 1}</span><h2>${t}</h2><p class="note">${d}</p></article></li>`))}
+        ${demo ? `<h2 class="steps-title">À quoi ça ressemble</h2>
+        <div class="preview">${garland(demo.items.slice(0, cols() === 1 ? 2 : cols() * 2).map((it, i) => `${hangOpen({ id: 'prev' + i }, i + 3)}<article class="tag" aria-label="${esc(it.name)}">${wishBody(it)}</article></li>`))}</div>` : ''}
+      </div>`;
+  }
+
+  function renderMissing() {
+    return `<header class="top"><h1>Cette liste s’est envolée</h1>
+      <p class="sub">Le lien est peut-être incomplet, ou la liste a été supprimée. Redemande-le à la personne qui te l’a envoyé.</p>
+      <div class="row"><a class="btn" href="#home">Créer ma propre liste</a></div></header>`;
+  }
+
+  /* ---------- Owner view: reads items only ---------- */
+  function renderOwner() {
+    const items = sorted();
+    return `
+      <header class="top">
+        <h1>${esc(S.title)}</h1>
+        <p class="sub">Ici, tu ne vois que tes vœux. Qui offre quoi, c’est top secret.</p>
+        <div class="row">
+          <button class="btn" type="button" data-act="add">Ajouter un vœu</button>
+          <button class="btn ghost" type="button" data-act="copy">Copier le lien pour la famille</button>
+          <button class="linkish" type="button" data-act="secret">Mon lien secret</button>
+        </div>
+        ${legend(false)}
+      </header>
+      <div class="col">
+      ${items.length ? garland(items.map((it, i) => `${hangOpen(it, i)}
+          <article class="tag" aria-label="${esc(it.name)}">${wishBody(it)}
+            <button class="menu-btn" type="button" data-act="menu" aria-haspopup="true" aria-expanded="${openMenu === it.id}" aria-label="Options pour ${esc(it.name)}">${DOTS}</button>
+          </article>
+          ${openMenu === it.id ? `<div class="menu" role="menu">
+            <button role="menuitem" type="button" data-act="edit">Modifier</button>
+            <button role="menuitem" type="button" data-act="received">Marquer comme reçu</button>
+            <hr>
+            <button role="menuitem" type="button" data-act="check">Vérifier s’il est acheté</button>
+            <button role="menuitem" type="button" class="danger" data-act="delete">Supprimer</button>
+          </div>` : ''}
+        </li>`)) : `<div class="empty"><p>Ta guirlande est vide. Accroche ton premier vœu${NB}!</p><button class="btn" type="button" data-act="add">Ajouter un vœu</button></div>`}
+        <div class="danger-zone"><button class="linkish danger-link" type="button" data-act="delete-list">Supprimer ma liste</button></div>
+      </div>`;
+  }
+  const DOTS = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>';
+  const RIBBON = '<div class="ribbon" aria-hidden="true"><div class="v"></div><div class="h"></div><svg class="bow" viewBox="0 0 56 48"><path d="M28 24 C 14 6, 2 10, 6 22 C 9 32, 20 30, 28 24Z M28 24 C 42 6, 54 10, 50 22 C 47 32, 36 30, 28 24Z" fill="#B3243B" stroke="#7E1526" stroke-width="1.5"/><path d="M26 26 18 46 24 43 28 47 30 27Z M30 26 38 46 32 43 28 47 26 27Z" fill="#951C30"/><circle cx="28" cy="24" r="5" fill="#951C30" stroke="#7E1526" stroke-width="1.5"/></svg></div>';
+
+  /* ---------- Relative view ---------- */
+  function renderRelative() {
+    const items = sorted();
+    const me = S.me && S.participants.some(p => p.id === S.me) ? S.me : null;
+    return `
+      <header class="top">
+        <h1>${esc(S.title)}</h1>
+        <p class="sub">Réserve un vœu pour l’offrir. Les autres verront qu’il est pris, sans savoir par qui. Chut.</p>
+        <div class="row me">${me ? `<span>Tu es <b>${esc(pname(me))}</b></span><button class="linkish" type="button" data-act="who">Pas ${esc(pname(me))}${NB}?</button>` : `<button class="btn ghost small" type="button" data-act="who">Choisir ton prénom</button>`}</div>
+        ${legend(true)}
+      </header>
+      <div class="col">
+      ${items.length ? garland(items.map((it, i) => {
+          const by = S.claims[it.id];
+          if (by && by !== me) {
+            return `${hangOpen(it, i)}<article class="tag back" aria-label="${esc(it.name)}, déjà pris">${RIBBON}
+              <span class="label">Déjà pris</span><p class="what">${esc(it.name)}</p></article></li>`;
+          }
+          if (by && by === me) {
+            return `${hangOpen(it, i, ' claimed' + (wrapping === it.id ? ' wrapping' : ''))}<article class="tag" aria-label="${esc(it.name)}, réservé par toi">${RIBBON}${wishBody(it)}
+              <div class="actions"><span class="yours">C’est toi qui l’offres</span><button class="btn on-kraft ghost small" type="button" data-act="release">Libérer</button></div></article></li>`;
+          }
+          const ints = S.interests[it.id] || [];
+          const mine = me && ints.includes(me);
+          let bob = '';
+          if (ints.length) {
+            bob = `<div class="bobbles" aria-label="Prêts à participer">${ints.map(pid =>
+              `<span class="bobble"><i></i><b></b>${mine ? `<span>${pid === me ? 'Toi' : esc(pname(pid))}</span>` : ''}</span>`).join('')}
+              ${mine ? (ints.length > 1 ? '<p class="bobble-note">Vous êtes plusieurs${NB}: à vous de vous organiser${NB}!</p>' : '<p class="bobble-note">Personne d’autre pour l’instant. Les prochains s’accrocheront ici.</p>')
+                     : `<p class="bobble-note">${ints.length === 1 ? '1 personne pense se cotiser. Rejoins-la' : ints.length + ' personnes pensent se cotiser. Rejoins-les'} pour savoir qui.</p>`}</div>`;
+          }
+          return `${hangOpen(it, i)}<article class="tag" aria-label="${esc(it.name)}">${wishBody(it)}
+            <div class="actions">
+              <button class="btn small" type="button" data-act="claim">Réserver</button>
+              <button class="btn on-kraft ghost small" type="button" data-act="chip" aria-pressed="${!!mine}">${mine ? 'Je me cotise ✓' : `On se cotise${NB}?`}</button>
+            </div></article>${bob}</li>`;
+        })) : `<div class="empty"><p>Rien d’accroché pour l’instant. Repasse bientôt${NB}!</p></div>`}
+      </div>`;
+  }
+
+  /* ---------- Routing: #home, #a-<adminToken>, #w-<shareToken> ---------- */
+  function route() {
+    const h = location.hash.slice(1);
+    let m;
+    if (h === 'owner' || h === 'relative') { const L = DB.lists[DB.current]; return L ? { kind: h, list: L } : { kind: 'home' }; }
+    if ((m = h.match(/^a-([A-Za-z0-9]+)$/))) { const L = Object.values(DB.lists).find(l => l.adminToken === m[1]); return L ? { kind: 'owner', list: L } : { kind: 'missing' }; }
+    if ((m = h.match(/^w-([A-Za-z0-9]+)$/))) { const L = Object.values(DB.lists).find(l => l.shareToken === m[1]); return L ? { kind: 'relative', list: L } : { kind: 'missing' }; }
+    if (!h || h === 'home') return { kind: 'home' };
+    return { kind: 'missing' };
+  }
+
+  function render() {
+    const r = route();
+    if (r.list) { S = r.list; if (DB.current !== S.id) { DB.current = S.id; save(); } }
+    /* Any device that opens an admin link remembers it as "my list" (the demo is excluded so the prototype bar stays neutral). */
+    if (r.kind === 'owner' && S.id !== 'demo' && DB.myListId !== S.id) { DB.myListId = S.id; save(); }
+    const cur = DB.lists[DB.current];
+    $('#nav-home').setAttribute('aria-current', r.kind === 'home' ? 'page' : 'false');
+    $('#nav-owner').setAttribute('aria-current', r.kind === 'owner' ? 'page' : 'false');
+    $('#nav-relative').setAttribute('aria-current', r.kind === 'relative' ? 'page' : 'false');
+    $('#nav-owner').href = cur ? `#a-${cur.adminToken}` : '#home';
+    $('#nav-relative').href = cur ? `#w-${cur.shareToken}` : '#home';
+    const html = r.kind === 'owner' ? renderOwner() : r.kind === 'relative' ? renderRelative() : r.kind === 'home' ? renderHome() : renderMissing();
+    $('#app').innerHTML = `<div class="layout">${html}</div>`;
+    firstRender = false;
+    wrapping = null;
+    if (justCreated && r.kind === 'owner') { justCreated = false; return createdSheet(); }
+    if (r.kind === 'relative' && !$('#layer').firstChild) {
+      if (DB.myListId === S.id && !gateOk[S.id]) return gateSheet();
+      if (!(S.me && S.participants.some(p => p.id === S.me))) whoSheet();
+    }
+  }
+
+  /* ---------- Sheets & toast ---------- */
+  let lastFocus = null;
+  function openSheet(html, mount) {
+    lastFocus = document.activeElement;
+    $('#layer').innerHTML = `<div class="scrim" data-scrim><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">${html}</div></div>`;
+    const sh = $('.sheet');
+    mount && mount(sh);
+    const f = sh.querySelector('[autofocus]') || sh.querySelector('input:not([readonly]), button, textarea, a');
+    f && f.focus({ preventScroll: true });
+  }
+  function closeSheet() { $('#layer').innerHTML = ''; lastFocus && lastFocus.focus && document.contains(lastFocus) && lastFocus.focus({ preventScroll: true }); }
+  $('#layer').addEventListener('click', e => {
+    if (e.target.hasAttribute('data-scrim')) return closeSheet();
+    if (e.target.closest('[data-close]')) return closeSheet();
+    if (e.target.closest('[data-share]')) return shareAdmin();
+    const c = e.target.closest('[data-copy]');
+    if (c) copyText(c.dataset.copy === 'admin' ? adminUrl() : shareUrl(), c.dataset.copy === 'admin' ? 'Lien secret copié. Garde-le pour toi.' : `Lien copié. À toi d’ameuter la famille${NB}!`, c.dataset.copy === 'admin' ? '#k-admin' : '#k-share');
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#layer').firstChild) closeSheet(); else if (openMenu) { openMenu = null; render(); } } });
+
+  let toastT;
+  function toast(msg) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+  }
+
+  function confirmSheet({ title, body, yes, no = 'Annuler', onYes }) {
+    openSheet(`<h3 id="sheet-title">${title}</h3>${body ? `<p>${body}</p>` : ''}
+      <div class="row"><button class="btn" type="button" id="yes">${yes}</button><button class="btn ghost" type="button" data-close>${no}</button></div>`,
+      sh => sh.querySelector('#yes').addEventListener('click', onYes));
+  }
+
+  async function copyText(text, okMsg, inputSel) {
+    try { await navigator.clipboard.writeText(text); toast(okMsg); }
+    catch {
+      const inSheet = inputSel && $(inputSel);
+      if (inSheet) { inSheet.focus(); inSheet.select(); toast('La copie n’a pas marché ici. Le lien est sélectionné, copie-le.'); return; }
+      openSheet(`<h3 id="sheet-title">Ton lien</h3><p>La copie n’a pas marché ici. Sélectionne le lien ci-dessous et copie-le.</p>
+        <input class="input" id="fallback-url" readonly value="${esc(text)}"><div class="row"><button class="btn ghost" type="button" data-close>OK</button></div>`,
+        sh => { const i = sh.querySelector('#fallback-url'); i.focus(); i.select(); });
+    }
+  }
+
+  /* iPhone share sheet (AirDrop, Messages, Notes…) when available; otherwise copy. */
+  async function shareAdmin() {
+    const url = adminUrl();
+    if (navigator.share) {
+      try { await navigator.share({ title: S.title, text: 'Mon lien secret pour gérer ma liste de vœux', url }); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    copyText(url, 'Lien copié. Colle-le dans un message ou une note pour l’ouvrir sur ton ordinateur.', '#k-admin');
+  }
+
+  function linksBody(intro) {
+    return `<p>${intro}</p>
+      <div class="keyline"><div class="field"><label for="k-admin">Ton lien secret, pour gérer ta liste</label><input class="input" id="k-admin" readonly value="${esc(adminUrl())}"></div>
+      <div class="row"><button class="btn ghost small" type="button" data-share="admin">Envoyer sur un autre appareil</button><button class="btn ghost small" type="button" data-copy="admin">Copier mon lien secret</button></div></div>
+      <div class="keyline"><div class="field"><label for="k-share">Lien pour la famille</label><input class="input" id="k-share" readonly value="${esc(shareUrl())}"></div>
+      <div class="row"><button class="btn ghost small" type="button" data-copy="share">Copier le lien pour la famille</button></div></div>`;
+  }
+  function createdSheet() {
+    openSheet(`<h3 id="sheet-title">Ta liste est accrochée${NB}!</h3>
+      ${linksBody('Ce lien secret, c’est ta clé. Pas de mot de passe, pas de double. Envoie-le-toi pour ouvrir ta liste sur ton ordi, et à personne d’autre.')}
+      <div class="row"><button class="btn" type="button" data-close>Ajouter mes vœux</button></div>`);
+  }
+  function secretSheet() {
+    openSheet(`<h3 id="sheet-title">Tes deux liens</h3>
+      ${linksBody('Le lien secret ouvre ta liste sur n’importe quel appareil. Garde-le pour toi${NB}: avec lui, on peut tout modifier.')}
+      <div class="row"><button class="btn" type="button" data-close>Fermer</button></div>`);
+  }
+  function gateSheet() {
+    openSheet(`<h3 id="sheet-title">Hé, c’est ta liste${NB}!</h3>
+      <p>De ce côté, on voit ce qui est déjà réservé. Si tu regardes, adieu la surprise.</p>
+      <div class="row"><a class="btn" href="#a-${S.adminToken}">Je ne veux pas savoir</a><button class="btn ghost" type="button" id="gate-ok">Je regarde quand même</button></div>`,
+      sh => sh.querySelector('#gate-ok').addEventListener('click', () => { gateOk[S.id] = true; closeSheet(); render(); }));
+  }
+
+  /* ---------- Owner: wish form ---------- */
+  function wishForm(it) {
+    const editing = !!it;
+    it = it || { name: '', url: '', price: null, priority: 2, note: '' };
+    const priceVal = it.price != null ? (it.price / 100).toString().replace('.', ',') : '';
+    openSheet(`<h3 id="sheet-title">${editing ? 'Modifier le vœu' : 'Ajouter un vœu'}</h3>
+      <form id="wf" novalidate style="display:grid;gap:14px">
+        <div class="field"><label for="f-name">Vœu</label><input class="input" id="f-name" autocomplete="off" value="${esc(it.name)}" placeholder="Des chaussettes en laine, un livre, une sortie…" autofocus></div>
+        <fieldset class="field"><legend>Ça te fait envie à quel point${NB}?</legend>
+          <div class="prio">${[1, 2, 3].map(n => `<label><input type="radio" name="prio" id="prio-${n}" value="${n}" ${it.priority === n ? 'checked' : ''}>${trees(n)}<span>${PRIO_LABEL[n]}</span></label>`).join('')}</div>
+        </fieldset>
+        <div class="field"><label for="f-price">Prix <span class="hint">facultatif, en euros</span></label><input class="input" id="f-price" inputmode="decimal" autocomplete="off" value="${priceVal}" placeholder="35"></div>
+        <div class="field"><label for="f-url">Lien <span class="hint">facultatif</span></label><input class="input" id="f-url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" value="${esc(it.url)}" placeholder="https://"></div>
+        <div class="field"><label for="f-note">Remarque <span class="hint">facultative</span></label><textarea class="input" id="f-note" placeholder="Taille, couleur, où le trouver">${esc(it.note)}</textarea></div>
+        <p class="err" id="f-err" role="alert" hidden></p>
+        <div class="row"><button class="btn" type="submit">${editing ? 'Enregistrer' : 'Ajouter un vœu'}</button><button class="btn ghost" type="button" data-close>Annuler</button></div>
+      </form>`, sh => {
+      sh.querySelector('#wf').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = m => { const el = $('#f-err'); el.textContent = m; el.hidden = false; };
+        const name = $('#f-name').value.trim();
+        if (!name) return err('Donne un nom au vœu, puis enregistre.');
+        let url = $('#f-url').value.trim();
+        if (url) {
+          if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+          try { new URL(url); } catch { return err('Ce lien ne semble pas valide. Colle l’adresse complète depuis ton navigateur.'); }
+        }
+        const pr = $('#f-price').value.trim().replace(/\s|€/g, '');
+        let price = null;
+        if (pr) {
+          if (!/^\d+([.,]\d{1,2})?$/.test(pr)) return err('Écris le prix en chiffres, par exemple 24 ou 24,90.');
+          price = Math.round(parseFloat(pr.replace(',', '.')) * 100);
+        }
+        const priority = +(sh.querySelector('input[name=prio]:checked') || { value: 2 }).value;
+        const note = $('#f-note').value.trim();
+        if (editing) Object.assign(S.items.find(x => x.id === it.id), { name, url, price, priority, note });
+        else S.items.push({ id: uid('w'), name, url, price, priority, note, createdAt: Date.now() });
+        save(); closeSheet(); render(); toast(editing ? 'Vœu modifié' : 'Vœu ajouté');
+      });
+    });
+  }
+
+  function removeItem(id) {
+    S.items = S.items.filter(x => x.id !== id);
+    delete S.claims[id]; delete S.interests[id];
+    save();
+  }
+
+  /* ---------- Relative: name picker ---------- */
+  function whoSheet() {
+    openSheet(`<h3 id="sheet-title">Qui va là${NB}?</h3>
+      <p>Choisis ton prénom, pour que les autres sachent avec qui se cotiser. Ce téléphone s’en souviendra.</p>
+      ${S.participants.length ? `<div class="names">${S.participants.map(p => `<button class="btn ${p.id === S.me ? '' : 'ghost'}" type="button" data-pick="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : ''}
+      <form id="nf" novalidate style="display:grid;gap:10px">
+        <div class="field"><label for="n-name">${S.participants.length ? `Pas dans la liste${NB}? Ajoute ton prénom` : 'Ton prénom'}</label><input class="input" id="n-name" autocomplete="given-name" placeholder="Ton prénom"></div>
+        <p class="err" id="n-err" role="alert" hidden></p>
+        <div class="row"><button class="btn" type="submit">C’est moi</button></div>
+      </form>`, sh => {
+      sh.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
+        S.me = b.dataset.pick; save(); closeSheet(); render(); toast(`Salut ${pname(S.me)}${NB}!`);
+      }));
+      sh.querySelector('#nf').addEventListener('submit', e => {
+        e.preventDefault();
+        const err = m => { const el = $('#n-err'); el.textContent = m; el.hidden = false; };
+        const name = $('#n-name').value.trim();
+        if (!name) return err('Écris ton prénom pour continuer.');
+        const dup = S.participants.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (dup) return err(`${dup.name} est déjà dans la liste. Touche son prénom au-dessus si c’est toi.`);
+        const p = { id: uid('p'), name }; S.participants.push(p); S.me = p.id;
+        save(); closeSheet(); render(); toast(`Salut ${name}${NB}!`);
+      });
+    });
+  }
+
+  /* ---------- Landing form ---------- */
+  $('#app').addEventListener('input', e => {
+    if (e.target.id === 'c-name') { const n = e.target.value.trim(); $('#c-title').placeholder = n ? `La liste ${deOf(n)}` : 'La liste de…'; }
+  });
+  $('#app').addEventListener('submit', e => {
+    if (e.target.id !== 'cf') return;
+    e.preventDefault();
+    const err = m => { const el = $('#c-err'); el.textContent = m; el.hidden = false; };
+    if ($('#c-web').value) return; // honeypot: bots fill it, people never see it
+    const name = $('#c-name').value.trim();
+    if (!name) return err('Écris ton prénom pour créer ta liste.');
+    if (name.length > 40) return err('Ce prénom est un peu long. 40 caractères maximum.');
+    if (DB.myListId && DB.lists[DB.myListId]) return err('Tu as déjà une liste sur cet appareil. Ouvre-la depuis l’accueil.');
+    const title = $('#c-title').value.trim() || `La liste ${deOf(name)}`;
+    const L = { id: uid('l'), title: title.slice(0, 80), adminToken: token(43), shareToken: token(22), createdAt: Date.now(), items: [], participants: [], claims: {}, interests: {}, me: null };
+    DB.lists[L.id] = L; DB.myListId = L.id; DB.current = L.id; save();
+    justCreated = true;
+    location.hash = `#a-${L.adminToken}`;
+  });
+
+  /* ---------- Actions ---------- */
+  $('#app').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) { if (openMenu && !e.target.closest('.menu')) { openMenu = null; render(); } return; }
+    const act = b.dataset.act;
+    const li = b.closest('[data-id]');
+    const id = li && li.dataset.id;
+    const it = id && S && S.items.find(x => x.id === id);
+
+    if (act !== 'menu' && openMenu) openMenu = null;
+
+    switch (act) {
+      case 'add': render(); return wishForm();
+      case 'copy': return copyText(shareUrl(), `Lien copié. À toi d’ameuter la famille${NB}!`);
+      case 'secret': return secretSheet();
+      case 'copy-mine': return copyText(adminUrl(DB.lists[DB.myListId]), 'Lien secret copié. Garde-le pour toi.');
+      case 'menu': openMenu = openMenu === id ? null : id; render(); { const m = $('.menu button'); m && m.focus(); } return;
+      case 'edit': render(); return wishForm(it);
+      case 'received': render(); return confirmSheet({
+        title: `Marquer ${q(esc(it.name))} comme reçu${NB}?`,
+        body: 'Il disparaît de la liste pour tout le monde, avec ses réservations. C’est définitif.',
+        yes: 'Marquer comme reçu', onYes: () => { removeItem(id); closeSheet(); render(); toast(`Marqué comme reçu. Profite bien${NB}!`); }
+      });
+      case 'delete': render(); return confirmSheet({
+        title: `Supprimer ${q(esc(it.name))}${NB}?`,
+        body: 'Il disparaît de la liste pour tout le monde. C’est définitif.',
+        yes: 'Supprimer le vœu', onYes: () => { removeItem(id); closeSheet(); render(); toast('Vœu supprimé'); }
+      });
+      case 'delete-list': return confirmSheet({
+        title: `Supprimer ta liste${NB}?`,
+        body: 'Tous les vœux, réservations et prénoms disparaissent, et le lien de la famille ne marchera plus. C’est définitif.',
+        yes: 'Supprimer ma liste', onYes: () => {
+          delete DB.lists[S.id];
+          if (DB.myListId === S.id) DB.myListId = null;
+          DB.current = Object.keys(DB.lists)[0] || null; S = DB.lists[DB.current] || null;
+          save(); closeSheet(); location.hash = '#home'; toast('Liste supprimée');
+        }
+      });
+      case 'check': render(); return confirmSheet({
+        title: `Tu veux vraiment savoir${NB}?`,
+        body: `Tu sauras si quelqu’un offre ${q(esc(it.name))}. Pas qui, mais quand même.`,
+        yes: 'Montre-moi', no: 'Garder la surprise',
+        onYes: () => {
+          const bought = !!S.claims[id]; // simulates POST /check → { bought }
+          openSheet(`<h3 id="sheet-title">${esc(it.name)}</h3><div class="result ${bought ? 'bought' : ''}">${bought ? 'Acheté' : 'Pas encore acheté'}</div>
+            <p>${bought ? 'Quelqu’un s’en occupe. Prépare ta tête de surprise.' : 'Personne ne l’a encore réservé. Patience.'}</p>
+            <div class="row"><button class="btn ghost" type="button" data-close>Fermer</button></div>`);
+        }
+      });
+      case 'who': return whoSheet();
+      case 'claim':
+        if (!S.me) return whoSheet();
+        if (S.claims[id]) { render(); return toast('Quelqu’un vient de le prendre. Choisis un autre vœu.'); }
+        S.claims[id] = S.me; delete S.interests[id]; wrapping = id; save(); render(); return toast(`Réservé${NB}! Motus et bouche cousue.`);
+      case 'release':
+        if (S.claims[id] !== S.me) return toast('Seule la personne qui l’a réservé peut le libérer.');
+        delete S.claims[id]; save(); render(); return toast('Libéré. Les autres peuvent le réserver.');
+      case 'chip': {
+        if (!S.me) return whoSheet();
+        const arr = S.interests[id] || (S.interests[id] = []);
+        const k = arr.indexOf(S.me);
+        if (k >= 0) arr.splice(k, 1); else arr.push(S.me);
+        if (!arr.length) delete S.interests[id];
+        save(); render();
+        return toast(k >= 0 ? 'Tu ne te cotises plus pour celui-ci' : `Noté${NB}! Les autres verront ton prénom.`);
+      }
+    }
+  });
+
+  $('#reset').addEventListener('click', () => confirmSheet({
+    title: `Réinitialiser le prototype${NB}?`, body: 'La liste d’exemple revient telle quelle, les listes créées sont effacées, et le prototype oublie qui tu es.',
+    yes: 'Réinitialiser', onYes: () => {
+      DB = seedDB(); S = DB.lists.demo; save(); firstRender = true; closeSheet();
+      if (location.hash === '#home') render(); else location.hash = '#home';
+      toast('Prototype réinitialisé');
+    }
+  }));
+
+  /* No realtime: refetch when the tab regains focus (and on changes from another tab). */
+  const refetch = () => { load(); if (!$('#layer').firstChild) render(); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refetch(); });
+  window.addEventListener('storage', e => { if (e.key === KEY) refetch(); });
+  window.addEventListener('hashchange', () => { openMenu = null; $('#layer').innerHTML = ''; firstRender = true; render(); scrollTo(0, 0); });
+
+  let lastCols = cols();
+  window.addEventListener('resize', () => { const c = cols(); if (c !== lastCols) { lastCols = c; render(); } });
+
+  render();
+})();
+</script>

@@ -1,0 +1,14 @@
+node_modules/
+.svelte-kit/
+.wrangler/
+build/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.dev.vars
+.DS_Store
+# WebStorm: keep shared run configurations (.run/), ignore personal IDE state
+.idea/
+*.iml
