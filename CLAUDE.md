@@ -8,3 +8,8 @@
 - **Data access:** only through `src/lib/server/`. Owner code paths must never select from `claims`, `interests` or `participants`, except the spoiler check.
 - **UI copy** is in French, uses "tu", and follows the tone note in the brief's Copy section.
 - **Before you say something is done,** run `npm run check` and `npm test`.
+
+## Status
+
+- **Milestone 1 (scaffold): done.** Schema and first migration, token helpers, `createList`, the `create-list` CLI, Vitest on in-memory D1, WebStorm run configurations.
+- **Next: milestone 2 (access layer and tests).** Server modules for items, participants, claims and interests, plus the tests listed under "Backend changes" in `docs/brief.md`. Stop after it for review.
