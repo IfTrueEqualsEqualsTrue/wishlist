@@ -12,4 +12,5 @@
 ## Status
 
 - **Milestone 1 (scaffold): done.** Schema and first migration, token helpers, `createList`, the `create-list` CLI, Vitest on in-memory D1, WebStorm run configurations.
-- **Next: milestone 2 (access layer and tests).** Server modules for items, participants, claims and interests, plus the tests listed under "Backend changes" in `docs/brief.md`. Stop after it for review.
+- **Milestone 2 (access layer and tests): built, awaiting review.** `lists`, `creation` (honeypot + IP-hash limit), `items` (owner side + spoiler check), `participants`, `claims`, `interests`, `family` (relative view), `maintenance` (cron purges), `errors` (each carries its HTTP status). Owner functions take an `OwnerScope`, relative ones a `ShareScope`, both from `resolveAdminToken` / `resolveShareToken`. `tests/access.test.ts` records the SQL that owner paths send, to prove they never touch the relative tables.
+- **Next: milestone 3 (landing and creation).** Wait for review first.
