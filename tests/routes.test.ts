@@ -13,6 +13,7 @@ import { messages } from '#lib/messages.ts';
 import { addItem } from '#lib/server/items.ts';
 import { resolveAdminToken, type OwnerScope } from '#lib/server/lists.ts';
 import { hashAdminToken } from '#lib/server/tokens.ts';
+import { checkWriteRate, MAX_BODY_BYTES } from '#lib/server/security.ts';
 import { env } from './helpers/cloudflare-workers';
 import { createTestDb } from './helpers/d1';
 
@@ -185,12 +186,14 @@ describe('/w/[shareToken]', () => {
 });
 
 describe('response headers', () => {
-	const run = (path: string) =>
-		handle({
-			event: { url: new URL(path, ORIGIN) },
+	const run = (path: string, init?: RequestInit) => {
+		const url = new URL(path, ORIGIN);
+		return handle({
+			event: { url, request: new Request(url, init), getClientAddress: () => '203.0.113.7' },
 			resolve: async () => new Response('ok')
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		} as any);
+	};
 
 	it('protect token routes and the creation API', async () => {
 		for (const path of [`/a/${'A'.repeat(43)}`, `/w/${'S'.repeat(22)}`, '/api/lists']) {
@@ -205,5 +208,73 @@ describe('response headers', () => {
 		const res = await run('/');
 		expect(res.headers.get('x-robots-tag')).toBeNull();
 		expect(res.headers.get('cache-control')).toBeNull();
+	});
+
+	it('set the browser security headers everywhere', async () => {
+		for (const path of ['/', `/w/${'S'.repeat(22)}`]) {
+			const res = await run(path);
+			expect(res.headers.get('x-content-type-options'), path).toBe('nosniff');
+			expect(res.headers.get('x-frame-options'), path).toBe('DENY');
+			expect(res.headers.get('strict-transport-security'), path).toContain('max-age=');
+		}
+	});
+});
+
+describe('write guards', () => {
+	const run = (path: string, init: RequestInit) => {
+		const url = new URL(path, ORIGIN);
+		return handle({
+			event: { url, request: new Request(url, init), getClientAddress: () => '203.0.113.7' },
+			resolve: async () => new Response('ok')
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		} as any);
+	};
+	const jsonPost = (headers: Record<string, string> = {}, body = '{}') => ({
+		method: 'POST',
+		headers: { 'content-type': 'application/json', ...headers },
+		body
+	});
+
+	it('let same-origin JSON writes and clients without an Origin through', async () => {
+		expect((await run('/api/lists', jsonPost({ origin: ORIGIN }))).status).toBe(200);
+		expect((await run('/api/lists', jsonPost())).status).toBe(200);
+		expect((await run(`/a/${'A'.repeat(43)}`, { method: 'DELETE' })).status).toBe(200);
+	});
+
+	it('refuse writes from another site', async () => {
+		const res = await run('/api/lists', jsonPost({ origin: 'https://evil.example' }));
+		expect(res.status).toBe(403);
+		expect(await res.json()).toEqual({ message: messages.common.refused });
+	});
+
+	it('refuse form posts and oversized bodies', async () => {
+		const form = await run('/api/lists', {
+			method: 'POST',
+			headers: { 'content-type': 'text/plain' },
+			body: '{"ownerName":"x"}'
+		});
+		expect(form.status).toBe(415);
+		const big = await run('/api/lists', jsonPost({ 'content-length': String(MAX_BODY_BYTES + 1) }));
+		expect(big.status).toBe(413);
+	});
+
+	it('limit writes per connection when the binding is there', async () => {
+		let left = 2;
+		const keys: string[] = [];
+		const limiter = {
+			limit: async ({ key }: { key: string }) => {
+				keys.push(key);
+				return { success: left-- > 0 };
+			}
+		};
+		const req = () => new Request(new URL('/api/lists', ORIGIN), jsonPost());
+		expect(await checkWriteRate(limiter, req(), '203.0.113.7')).toBeNull();
+		expect(await checkWriteRate(limiter, req(), '203.0.113.7')).toBeNull();
+		const res = await checkWriteRate(limiter, req(), '203.0.113.7');
+		expect(res?.status).toBe(429);
+		expect(await res?.json()).toEqual({ message: messages.common.tooFast });
+		expect(keys).toEqual(['203.0.113.7', '203.0.113.7', '203.0.113.7']);
+		// Reads are never limited.
+		expect(await checkWriteRate(limiter, new Request(new URL('/', ORIGIN)), 'x')).toBeNull();
 	});
 });

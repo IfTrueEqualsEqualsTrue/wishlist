@@ -50,12 +50,28 @@ npm run check       # svelte-check / TypeScript
 
 Tests run against a fresh in-memory D1 database with every migration applied (`tests/helpers/d1.ts`). They don't need a Cloudflare account.
 
-## Deploying to Cloudflare (milestone 7)
+## Deploying to Cloudflare
 
 1. `npx wrangler login`
 2. `npx wrangler d1 create wishlist`, then copy the printed `database_id` into `wrangler.jsonc`.
-3. `npx wrangler secret put CREATION_SALT` (any long random string).
+3. `npx wrangler secret put CREATION_SALT` (any long random string, for example from `openssl rand -base64 32`).
 4. `npm run db:migrate:remote`
-5. `npm run deploy`. For auto-deploy on push, connect the GitHub repo in the Cloudflare dashboard (Workers → your worker → Settings → Builds), with build command `npm run build`.
+5. `npm run deploy`. The app is then at `https://wishlist.<your-subdomain>.workers.dev`.
 
-Everything stays within the free tiers: Workers, D1 and Cron Triggers.
+Run `npm run db:migrate:remote` again before deploying a change that adds a migration.
+
+To try the production build locally first: `npm run preview` (Wrangler on port 8787). Add `--test-scheduled` to trigger the daily job by hand at `/cdn-cgi/handler/scheduled`.
+
+### How the Worker is put together
+
+- `npm run build` writes SvelteKit's Worker to `.svelte-kit/cloudflare-worker/_worker.js`. The adapter reads `worker/sveltekit.wrangler.jsonc` only to know where to write it.
+- `worker/index.ts` is the deployed entry (`main` in `wrangler.jsonc`). It hands requests to SvelteKit and adds the daily Cron Trigger, which purges lists inactive for 18 months and old rate-limit rows.
+- Bindings, the cron schedule and the write limit all live in `wrangler.jsonc`.
+
+### Security
+
+- **Headers on every response:** Content-Security-Policy (from `vite.config.ts`), `X-Frame-Options: DENY`, `nosniff`, HSTS and a Permissions-Policy. Token routes add `no-referrer`, `noindex` and `no-store`.
+- **Writes** (`src/lib/server/security.ts`): JSON only, 16 KB at most, and refused when the `Origin` is another site. Each connection gets 60 writes a minute (`WRITE_LIMITER`), and 3 new lists a day.
+- **Logs:** invocation logs are off, because they would store request URLs, and therefore admin tokens. Errors and `console` output are still logged.
+
+Everything stays within the free tiers: Workers, D1, rate limiting and Cron Triggers.

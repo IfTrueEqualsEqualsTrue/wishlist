@@ -1,6 +1,6 @@
 <!--
 	The owner's two links, each with a copy button, plus "Envoyer sur un autre appareil".
-	Used by "Ta liste est accrochée !" now and by "Mon lien secret" in milestone 4.
+	Used by "Ta liste est créée !" now and by "Mon lien secret" in milestone 4.
 -->
 <script lang="ts">
 	import { copyText, shareOrCopy } from '#lib/browser/clipboard.ts';

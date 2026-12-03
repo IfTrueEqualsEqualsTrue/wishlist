@@ -42,7 +42,7 @@
 		setOwner({ adminToken: params.adminToken, shareToken: data.shareToken });
 	});
 
-	// --- "Ta liste est accrochée !", shown once after creation ---
+	// --- "Ta liste est créée !", shown once after creation ---
 	const createdOpen = $derived(page.state.created === true);
 	function closeCreated() {
 		// Clear the flag so a reload or a back navigation doesn't show the sheet again.

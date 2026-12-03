@@ -134,11 +134,11 @@ Total running cost must stay at 0 EUR (a custom domain is optional).
 **Client:**
 
 - Save `{ adminToken, shareToken }` in `wl:owner` and go to the admin URL.
-- Show the "Ta liste est accrochée !" sheet. It holds both links, each with a copy button, and the line "Ce lien secret, c'est ta clé. Pas de mot de passe, pas de double."
+- Show the "Ta liste est créée !" sheet. It holds both links, each with a copy button, and the line "Ce lien secret, c'est ta clé. Pas de mot de passe, pas de double."
 
 **Using the list on several devices:**
 
-- The "Ta liste est accrochée !" sheet and the "Mon lien secret" sheet both have an "Envoyer sur un autre appareil" button. It opens the native share sheet (`navigator.share`: AirDrop, Messages, Notes, email to yourself). Where sharing isn't supported, or fails with anything other than a cancel, it copies the link instead. The copy for these sheets tells owners to send the link only to themselves.
+- The "Ta liste est créée !" sheet and the "Mon lien secret" sheet both have an "Envoyer sur un autre appareil" button. It opens the native share sheet (`navigator.share`: AirDrop, Messages, Notes, email to yourself). Where sharing isn't supported, or fails with anything other than a cancel, it copies the link instead. The copy for these sheets tells owners to send the link only to themselves.
 - Opening the admin URL on any device saves `wl:owner` there. That device's landing page then shows "Ta liste t'attend", and the own-list warning protects it too.
 
 **Returning visitors:** if `wl:owner` is set and its list still exists, the landing page shows the "Ma liste" block instead of the create form (see "Landing page"). If the list was deleted (the owner fetch returns 404), clear `wl:owner` and show the form again.
@@ -238,7 +238,7 @@ The landing page is the only entry point. The product has no navigation tabs: th
   - Anything else shows "Ce lien ne ressemble pas à une liste. Colle-le en entier, tel qu'on te l'a envoyé." An unknown but well-formed code leads to the "Cette liste s'est envolée" page.
   - The code is the 22-character share token, so in practice people paste the link. A short, typeable code is listed under "Later".
 - **Example:** a "Jeter un œil à la liste de Guillaume" link to the demo list's family view.
-- **Bookmarks:** after creation, the "Ta liste est accrochée !" sheet also says "Ajoute cette page à tes favoris pour la retrouver." The owner page sets a clear `<title>` (the list title) so the bookmark reads well.
+- **Bookmarks:** after creation, the "Ta liste est créée !" sheet also says "Ajoute cette page à tes favoris pour la retrouver." The owner page sets a clear `<title>` (the list title) so the bookmark reads well.
 - **"Le plan, en trois temps":** three step tags on the garland, labelled "Étape 1" to "Étape 3": "Fais ta liste", "Envoie le lien", "Fais semblant de rien".
 - **"À quoi ça ressemble":** the example list's first wishes, hanging read-only.
 - **Desktop:** the hero and form sit in the mantel panel.
@@ -261,7 +261,7 @@ The landing page is the only entry point. The product has no navigation tabs: th
 | Spoiler check    | "Tu veux vraiment savoir ?", then "Montre-moi" or "Garder la surprise". Result: "Acheté" ("Prépare ta tête de surprise.") or "Pas encore acheté" ("Patience.")                        |
 | Name picker      | "Qui va là ?", "Pas dans la liste ? Ajoute ton prénom", "C'est moi"                                                                                                                   |
 | Toasts           | "Réservé ! Motus et bouche cousue.", "Lien copié. À toi d'ameuter la famille !", "Salut {prénom} !"                                                                                   |
-| Landing          | "Commence ta liste", "Créer ma liste", "Ta liste est accrochée !", "Ta liste t'attend", "Une liste par personne. Le Père Noël a ses limites.", "Jeter un œil à la liste de Guillaume" |
+| Landing          | "Commence ta liste", "Créer ma liste", "Ta liste est créée !", "Ta liste t'attend", "Une liste par personne. Le Père Noël a ses limites.", "Jeter un œil à la liste de Guillaume" |
 
 - Errors say what went wrong and what to do next, without apologizing. Example: "Écris le prix en chiffres, par exemple 24 ou 24,90."
 - Prices use `fr-FR` formatting ("89 €", "12,50 €").
@@ -278,7 +278,7 @@ Work in these milestones and stop after each one so I can review. Do not skip ah
    - a relative can release only their own claim;
    - one list's tokens cannot reach another list's data;
    - the creation limit works.
-3. **Landing and creation:** `/` with its three blocks ("Ma liste", "Commence ta liste", "On t'a envoyé un lien ?"), `POST /api/lists`, the "Ta liste est accrochée !" sheet, `wl:owner`, the "Ta liste t'attend" state, and list deletion. Unstyled but functional.
+3. **Landing and creation:** `/` with its three blocks ("Ma liste", "Commence ta liste", "On t'a envoyé un lien ?"), `POST /api/lists`, the "Ta liste est créée !" sheet, `wl:owner`, the "Ta liste t'attend" state, and list deletion. Unstyled but functional.
 4. **Owner view:** add, edit and delete wishes, the copy-link button, "Mon lien secret", mark as received with confirmation, and the spoiler check with confirmation. Unstyled but functional.
 5. **Relative view:** name selection, claim, release, "On se cotise ?", the taken and interested states, and the own-list warning. Unstyled but functional.
 6. **Design pass:** match the prototype. That covers the garland and bulbs, the swags and the mantel panel, the texture and shadows, the tree priorities, Vole, the ribbon and swing animations, and reduced motion. Check at 360, 820 and 1440 px wide.

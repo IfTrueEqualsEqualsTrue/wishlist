@@ -1,15 +1,13 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-
-/** Routes that carry a token in their URL, plus the API that returns one. */
-const PRIVATE = /^\/(a|w|api)\//;
+import { env } from 'cloudflare:workers';
+import { checkWrite, checkWriteRate, setSecurityHeaders } from '#lib/server/security.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	const response = await resolve(event);
-	if (PRIVATE.test(event.url.pathname)) {
-		// Owners click wish links to shops: the admin token must not leak in the Referer.
-		response.headers.set('Referrer-Policy', 'no-referrer');
-		response.headers.set('X-Robots-Tag', 'noindex');
-		response.headers.set('Cache-Control', 'no-store');
-	}
+	const refusal =
+		checkWrite(event.request, event.url) ??
+		(await checkWriteRate(env.WRITE_LIMITER, event.request, event.getClientAddress()));
+
+	const response = refusal ?? (await resolve(event));
+	setSecurityHeaders(response.headers, event.url);
 	return response;
 };

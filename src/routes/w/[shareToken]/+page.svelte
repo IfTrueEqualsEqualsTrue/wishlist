@@ -188,7 +188,7 @@
 			{#if view.me}
 				<span>{m.youAre} <b>{view.me.name}</b></span>
 				<button class="linkish" type="button" onclick={() => (sheet = 'who')}>
-					{m.notYou(view.me.name)}
+					{m.notYou}
 				</button>
 			{:else}
 				<button class="btn ghost small" type="button" onclick={() => (sheet = 'who')}>

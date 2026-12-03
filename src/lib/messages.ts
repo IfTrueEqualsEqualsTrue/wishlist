@@ -61,7 +61,11 @@ export const messages = {
 		cancel: 'Annuler',
 		close: 'Fermer',
 		networkError: 'La connexion a coincé. Vérifie ton réseau et réessaie.',
-		copyFailed: 'La copie n’a pas marché ici. Le lien est sélectionné, copie-le.'
+		copyFailed: 'La copie n’a pas marché ici. Le lien est sélectionné, copie-le.',
+		/** A write from another site, or a body that isn't the JSON the page sends. */
+		refused: 'Cette demande a été refusée. Recharge la page et réessaie.',
+		/** Too many writes from one connection in a minute. */
+		tooFast: 'Doucement\u00a0! Ça fait beaucoup de clics d’un coup. Réessaie dans une minute.'
 	},
 
 	/** The landing page, `/`. */
@@ -104,9 +108,9 @@ export const messages = {
 		}
 	},
 
-	/** "Ta liste est accrochée !" and, from milestone 4, "Mon lien secret". */
+	/** "Ta liste est créée !" and, from milestone 4, "Mon lien secret". */
 	links: {
-		createdTitle: 'Ta liste est accrochée\u00a0!',
+		createdTitle: 'Ta liste est créée\u00a0!',
 		createdIntro:
 			'Ce lien secret, c’est ta clé. Pas de mot de passe, pas de double. Envoie-le-toi pour ouvrir ta liste sur ton ordi, et à personne d’autre.',
 		createdLoss: 'Si tu le perds, personne ne pourra te le renvoyer.',
@@ -218,7 +222,7 @@ export const messages = {
 		howChipText: ', c’est pour un cadeau à plusieurs.',
 
 		youAre: 'Tu es',
-		notYou: (name: string) => `Pas ${name}\u00a0?`,
+		notYou: 'Ce n’est pas toi\u00a0?',
 		pickName: 'Choisir ton prénom',
 		hello: (name: string) => `Salut ${name}\u00a0!`,
 

@@ -6,11 +6,13 @@ declare global {
 			DB: D1Database;
 			/** Salt for hashing client IPs in the creation rate limit (Wrangler secret). */
 			CREATION_SALT?: string;
+			/** Writes per minute and per connection (Workers rate limiting binding). */
+			WRITE_LIMITER?: RateLimit;
 		}
 	}
 	namespace App {
 		interface PageState {
-			/** Set right after creation, to show "Ta liste est accrochée !" once. */
+			/** Set right after creation, to show "Ta liste est créée !" once. */
 			created?: boolean;
 		}
 		interface Platform {

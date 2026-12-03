@@ -1,0 +1,10 @@
+// Read only by the SvelteKit adapter (see vite.config.ts). It tells the adapter where to
+// write SvelteKit's generated Worker, which worker/index.ts then wraps to add the Cron
+// Trigger. Everything else (bindings, crons, limits) lives in ../wrangler.jsonc.
+{
+	"main": "../.svelte-kit/cloudflare-worker/_worker.js",
+	"assets": {
+		"binding": "ASSETS",
+		"directory": "../.svelte-kit/cloudflare"
+	}
+}
