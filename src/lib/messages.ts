@@ -46,6 +46,12 @@ export const messages = {
 	},
 
 	/** "Réserver" and "Libérer". */
+	idea: {
+		listFull: (max: number) =>
+			`Cette liste a déjà ${max} idées de la famille. Retires-en une avant d’en ajouter.`,
+		notYours: 'Seule la personne qui a eu cette idée peut la retirer.',
+		claimedByOther: 'Quelqu’un a déjà réservé cette idée. Elle reste sur la liste.'
+	},
 	claim: {
 		alreadyTaken: 'Quelqu’un vient de le réserver. Choisis un autre souhait.',
 		notYours: 'Ce souhait a été réservé par quelqu’un d’autre.'
@@ -220,6 +226,8 @@ export const messages = {
 		howClaimText: ', c’est l’offrir toi-même.',
 		howChip: 'On se cotise\u00a0?',
 		howChipText: ', c’est pour un cadeau à plusieurs.',
+		howIdea: 'Proposer une idée',
+		howIdeaText: ', c’est ajouter un cadeau que seule la famille verra.',
 
 		youAre: 'Tu es',
 		notYou: 'Ce n’est pas toi\u00a0?',
@@ -251,6 +259,20 @@ export const messages = {
 				: `${count} personnes pensent se cotiser. Rejoins-les pour savoir qui.`,
 
 		empty: 'Rien d’accroché pour l’instant. Repasse bientôt\u00a0!',
+
+		/** Gift ideas relatives add, hidden from the list's owner. */
+		addIdea: 'Proposer une idée',
+		ideaBy: (name: string) => `Idée de ${name}`,
+		ideaMine: 'Ton idée',
+		removeIdea: 'Retirer',
+		ideaAdded: 'Idée accrochée\u00a0! Chut, ça reste entre vous.',
+		ideaRemoved: 'Idée retirée.',
+		ideaFormTitle: 'Proposer une idée',
+		ideaFormIntro:
+			'Toute la famille la verra, sauf la personne à qui est la liste. La proposer ne t’engage pas à l’offrir\u00a0: n’importe qui pourra la réserver.',
+		ideaSubmit: 'Accrocher l’idée',
+		removeIdeaTitle: 'Retirer ton idée\u00a0?',
+		removeIdeaBody: 'Elle disparaîtra pour toute la famille.',
 
 		/** "Qui va là ?", the name picker. */
 		whoTitle: 'Qui va là\u00a0?',

@@ -13,6 +13,9 @@
 		setParticipant
 	} from '#lib/browser/storage.ts';
 	import { showToast } from '#lib/browser/toast.svelte.ts';
+	import ConfirmSheet from '#lib/components/ConfirmSheet.svelte';
+	import WishForm from '#lib/components/owner/WishForm.svelte';
+	import type { WishFormError, WishFormValues } from '#lib/components/owner/owner-api.ts';
 	import Garland from '#lib/components/garland/Garland.svelte';
 	import Legend from '#lib/components/garland/Legend.svelte';
 	import PageLayout from '#lib/components/garland/PageLayout.svelte';
@@ -42,6 +45,10 @@
 	/** The wish whose ribbon should animate once, right after "Réserver". */
 	let wrappingId = $state<string | null>(null);
 	let busyId = $state<string | null>(null);
+	/** "Proposer une idée" is open. */
+	let ideaOpen = $state(false);
+	/** The idea waiting for "Retirer ton idée ?". */
+	let removing = $state<FamilyItem | null>(null);
 	/**
 	 * False until the browser has checked whether it owns this list. The server can't know,
 	 * so nothing about the wishes is shown before then: the owner must see the warning first.
@@ -97,7 +104,15 @@
 	// Back on the tab: someone may have claimed something meanwhile. No realtime.
 	$effect(() => {
 		const onVisible = () => {
-			if (document.visibilityState === 'visible' && sheet === 'none' && !busyId) refresh();
+			if (
+				document.visibilityState === 'visible' &&
+				sheet === 'none' &&
+				!ideaOpen &&
+				!removing &&
+				!busyId
+			) {
+				refresh();
+			}
 		};
 		document.addEventListener('visibilitychange', onVisible);
 		return () => document.removeEventListener('visibilitychange', onVisible);
@@ -141,6 +156,59 @@
 			return body.message ?? messages.common.networkError;
 		} catch {
 			return messages.common.networkError;
+		}
+	}
+
+	function openIdea() {
+		if (!view.me || !meId) sheet = 'who';
+		else ideaOpen = true;
+	}
+
+	/** Sends the idea form. Resolves to null once added, or to the error the form shows. */
+	async function saveIdea(values: WishFormValues): Promise<WishFormError | null> {
+		try {
+			const res = await fetch(`${base}/ideas`, {
+				method: 'POST',
+				headers: { ...headers(), 'content-type': 'application/json' },
+				// Ideas have no trees; the middle value keeps them in date order among themselves.
+				body: JSON.stringify({ ...values, priority: 2 })
+			});
+			const body = (await res.json()) as FamilyView & ApiError & { field?: string };
+			if (res.ok) {
+				setView(body);
+				ideaOpen = false;
+				showToast(m.ideaAdded);
+				return null;
+			}
+			if (res.status === 404) {
+				ideaOpen = false;
+				await refresh();
+			}
+			return { message: body.message ?? messages.common.networkError, field: body.field };
+		} catch {
+			return { message: messages.common.networkError };
+		}
+	}
+
+	async function removeIdea() {
+		const item = removing;
+		if (!item || busyId) return;
+		busyId = item.id;
+		try {
+			const res = await fetch(`${base}/ideas/${item.id}`, { method: 'DELETE', headers: headers() });
+			const body = (await res.json()) as FamilyView & ApiError;
+			if (res.ok) {
+				setView(body);
+				showToast(m.ideaRemoved);
+			} else {
+				showToast(body.message ?? messages.common.networkError);
+				await refresh();
+			}
+		} catch {
+			showToast(messages.common.networkError);
+		} finally {
+			busyId = null;
+			removing = null;
 		}
 	}
 
@@ -196,9 +264,13 @@
 				</button>
 			{/if}
 		</div>
+		<div class="row">
+			<button class="btn" type="button" onclick={openIdea}>{m.addIdea}</button>
+		</div>
 		<Legend>
 			{#snippet how()}
 				<b>{m.howClaim}</b>{m.howClaimText} <b>{m.howChip}</b>{m.howChipText}
+				<b>{m.howIdea}</b>{m.howIdeaText}
 			{/snippet}
 		</Legend>
 	{/snippet}
@@ -221,6 +293,7 @@
 						onclaim={() => act(item, 'claim', 'POST')}
 						onrelease={() => act(item, 'claim', 'DELETE')}
 						onchip={() => act(item, 'interest', item.interest.mine ? 'DELETE' : 'POST')}
+						onremove={() => (removing = item)}
 					/>
 				{/snippet}
 			</Garland>
@@ -241,4 +314,16 @@
 	onpick={pick}
 	onadd={addName}
 	onclose={closeWho}
+/>
+
+<WishForm open={ideaOpen} wish={null} idea onsave={saveIdea} onclose={() => (ideaOpen = false)} />
+
+<ConfirmSheet
+	open={removing !== null}
+	title={m.removeIdeaTitle}
+	body={m.removeIdeaBody}
+	yes={m.removeIdea}
+	busy={busyId !== null}
+	onconfirm={removeIdea}
+	onclose={() => (removing = null)}
 />

@@ -24,13 +24,13 @@ Build a minimal, Christmas-themed shared wishlist for families. Each owner keeps
 
 - **Visitor:** lands on `/`. From there they can create their own list, open a list someone sent them (by pasting the link or the code), or reopen their own list if this browser knows it. See "Landing page"; there is no other navigation.
 - **Owner:** uses a secret admin link. Adds, edits and deletes wishes, runs the spoiler check, marks wishes as received, copies the family link, and can delete the whole list.
-- **Relative:** uses a list's shared link. Picks a name on first visit (stored in the browser, no password). Claims, releases, and signals group interest.
+- **Relative:** uses a list's shared link. Picks a name on first visit (stored in the browser, no password). Claims, releases, signals group interest, and proposes gift ideas the owner never sees.
 
 **Wish fields:** name, link (optional), price in euros (optional, shown on the tag), priority (1 to 3 trees), note (optional).
 
 **Rules the app must enforce**
 
-1. The owner's pages and API responses never contain claim, interest or participant data. Not even counts.
+1. The owner's pages and API responses never contain claim, interest, participant or gift-idea data. Not even counts.
 2. A claimed wish shows as taken to all other relatives, so nobody buys it twice.
 3. A relative can release only their own claims.
 4. "On se cotise ?" (the chip-in button) lets several relatives flag a wish they might buy together. Relatives who flagged it see each other's names. Other relatives see only how many people flagged it, with no names. People coordinate outside the app; there is no chat.
@@ -47,6 +47,7 @@ These are decided. Apply them unless I say otherwise.
 - **Claims and interest.** A wish is either claimed or has interested people, and anyone can claim an unclaimed wish. Claiming a wish clears its interest list.
 - **Taken wishes.** Other relatives see "Déjà pris" on the back of the tag, with the wish name and no claimer's name. Only the person who claimed it sees it as theirs ("C'est toi qui l'offres"), with a "Libérer" button.
 - **Sort order.** Highest priority first, then oldest first. The same order applies to owner and relatives.
+- **Gift ideas from the family.** A relative can add a gift idea ("Proposer une idée") with the same fields as a wish, minus the priority. Relatives see it after the owner's wishes, labelled "Idée de {prénom}", and can claim it or chip in like any wish: adding an idea doesn't claim it. Only its author can remove it ("Retirer"), and not once someone else has claimed it. The owner never sees ideas, and they don't count toward the owner's 200 wishes (ideas have their own limit of 200).
 - **Delete vs received.** The owner menu has both "Marquer comme reçu" and "Supprimer". Both delete permanently; only the confirmation copy differs.
 - **One list per person, usable on all their devices.** Each person is expected to keep only their own list. The admin link works on any device: an owner who creates the list on their phone sends the link to their computer and edits from there. A device remembers "my list" from the moment it opens the admin link, whether it created the list or not. The server cannot know who a person is without accounts, so the per-IP creation limit is what stops abuse (see "Backend changes").
 - **Opening your own family link.** If a browser that owns a list opens that list's family link, a sheet warns first. Its title is "Hé, c'est ta liste !". It offers "Je ne veux pas savoir" (back to the owner view) or "Je regarde quand même".
@@ -82,7 +83,7 @@ Total running cost must stay at 0 EUR (a custom domain is optional).
 | Table             | Columns                                                                                              |
 | ----------------- | ---------------------------------------------------------------------------------------------------- |
 | `lists`           | id, title, owner\_name, admin\_token\_hash (unique), share\_token (unique), created\_at, updated\_at |
-| `items`           | id, list\_id, name, url, price\_cents (nullable), priority (1 to 3), note, created\_at, updated\_at  |
+| `items`           | id, list\_id, name, url, price\_cents (nullable), priority (1 to 3), note, suggested\_by (participant, null for the owner's wishes), created\_at, updated\_at |
 | `participants`    | id, list\_id, name (unique per list, case-insensitive), created\_at                                  |
 | `claims`          | item\_id (unique), participant\_id, created\_at                                                      |
 | `interests`       | item\_id, participant\_id (primary key on both), created\_at                                         |
@@ -102,7 +103,7 @@ Total running cost must stay at 0 EUR (a custom domain is optional).
 | `POST /a/[adminToken]/items`, `PATCH`/`DELETE …/items/[id]` | owner     | Add, edit, delete, mark as received                              |
 | `POST /a/[adminToken]/items/[id]/check`                     | owner     | Returns `{ bought: boolean }` and nothing else                   |
 | `DELETE /a/[adminToken]`                                    | owner     | Deletes the list and everything in it                            |
-| `/w/[shareToken]`                                           | relatives | Relative view and relative API (participants, claims, interests) |
+| `/w/[shareToken]`                                           | relatives | Relative view and relative API (participants, claims, interests, ideas) |
 
 - Tokens are random. The share token has at least 128 bits (22 base62 characters). The admin token has 256 bits (43 base62 characters). Store only a SHA-256 hash of the admin token and compare in constant time.
 - Unknown tokens return a 404 page, "Cette liste s'est envolée", with a link to `/`. The page never hints at which part was wrong.
@@ -254,7 +255,7 @@ The landing page is the only entry point. The product has no navigation tabs: th
 | Where            | Text                                                                                                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Owner actions    | "Ajouter un souhait", "Copier le lien pour la famille", "Mon lien secret", "Modifier", "Marquer comme reçu", "Vérifier s'il est acheté", "Supprimer", "Supprimer ma liste"                |
-| Relative actions | "Réserver", "Libérer", "On se cotise ?" / "Je me cotise ✓"                                                                                                                            |
+| Relative actions | "Réserver", "Libérer", "On se cotise ?" / "Je me cotise ✓", "Proposer une idée", "Retirer"                                                                                                                            |
 | Relative states  | "Déjà pris", "C'est toi qui l'offres"                                                                                                                                                 |
 | Empty, owner     | "Ta guirlande est vide. Accroche ton premier souhait !"                                                                                                                                   |
 | Empty, relative  | "Rien d'accroché pour l'instant. Repasse bientôt !"                                                                                                                                   |

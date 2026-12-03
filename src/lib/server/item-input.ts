@@ -1,6 +1,6 @@
-/** Reads the wish form's JSON body (shared by POST …/items and PATCH …/items/[id]). */
-import { optionalString } from '#lib/server/http.ts';
-import { parsePrice, type ItemInput } from '#lib/server/items.ts';
+/** Reads the wish form's JSON body: the owner's wishes and the relatives' ideas. */
+import { optionalString } from './http';
+import { parsePrice, type ItemInput } from './items';
 
 /**
  * `{ name, url, price, priority, note }`, where `price` is the raw text of the price field.

@@ -8,7 +8,8 @@
 	import Trees from './Trees.svelte';
 
 	let {
-		wish
+		wish,
+		trees = true
 	}: {
 		wish: {
 			name: string;
@@ -17,12 +18,14 @@
 			priority: number;
 			note: string | null;
 		};
+		/** False for the relatives' ideas: the trees say how much the owner wants a wish. */
+		trees?: boolean;
 	} = $props();
 </script>
 
 <h2>{wish.name}</h2>
 <div class="meta">
-	<Trees count={wish.priority} />
+	{#if trees}<Trees count={wish.priority} />{/if}
 	{#if wish.priceCents != null}<span class="price">{formatPrice(wish.priceCents)}</span>{/if}
 </div>
 {#if wish.note}<p class="note">{wish.note}</p>{/if}

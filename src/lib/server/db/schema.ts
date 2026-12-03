@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+	type AnySQLiteColumn,
 	check,
 	index,
 	integer,
@@ -37,6 +38,14 @@ export const items = sqliteTable(
 		priceCents: integer('price_cents'),
 		priority: integer('priority').notNull(),
 		note: text('note'),
+		/**
+		 * Null for the owner's wishes. For a gift idea a relative added, who added it. Every
+		 * owner query filters on `suggested_by IS NULL`, so the owner never sees ideas. Deleting
+		 * the relative deletes their ideas: they must never turn into owner wishes.
+		 */
+		suggestedBy: text('suggested_by').references((): AnySQLiteColumn => participants.id, {
+			onDelete: 'cascade'
+		}),
 		createdAt: timestamp('created_at'),
 		updatedAt: timestamp('updated_at')
 	},

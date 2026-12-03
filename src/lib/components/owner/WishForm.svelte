@@ -1,5 +1,6 @@
 <!--
-	"Ajouter un souhait" / "Modifier le souhait" in a sheet. Only the name is checked here;
+	"Ajouter un souhait" / "Modifier le souhait" in a sheet, and the family's "Proposer une idée"
+	(`idea`), which has no priority: the trees are the owner's to give. Only the name is checked here;
 	the server checks the rest, and its message shows in `.err` with focus on the field it names.
 -->
 <script lang="ts">
@@ -13,10 +14,13 @@
 	let {
 		open,
 		wish,
+		idea = false,
 		onsave,
 		onclose
 	}: {
 		open: boolean;
+		/** A relative's gift idea rather than the owner's wish. */
+		idea?: boolean;
 		/** The wish being edited, or null to add one. */
 		wish: OwnerWish | null;
 		/** Resolves to null when saved (the page closes the sheet), or to the error to show. */
@@ -25,6 +29,7 @@
 	} = $props();
 
 	const m = messages.owner.form;
+	const mf = messages.family;
 	const id = $props.id();
 
 	let name = $state('');
@@ -83,8 +88,9 @@
 	}
 </script>
 
-<Sheet {open} title={wish ? m.editTitle : m.addTitle} {onclose}>
+<Sheet {open} title={idea ? mf.ideaFormTitle : wish ? m.editTitle : m.addTitle} {onclose}>
 	<form bind:this={form} novalidate onsubmit={submit}>
+		{#if idea}<p class="intro">{mf.ideaFormIntro}</p>{/if}
 		<div class="field">
 			<label for="{id}-name">{m.name}</label>
 			<!-- svelte-ignore a11y_autofocus: the sheet opens to type a wish. -->
@@ -100,18 +106,20 @@
 			/>
 		</div>
 
-		<fieldset class="field">
-			<legend>{m.priority}</legend>
-			<div class="prio">
-				{#each [1, 2, 3] as const as n (n)}
-					<label>
-						<input type="radio" name="priority" value={n} bind:group={priority} />
-						<Trees count={n} />
-						<span>{messages.wish.priority[n]}</span>
-					</label>
-				{/each}
-			</div>
-		</fieldset>
+		{#if !idea}
+			<fieldset class="field">
+				<legend>{m.priority}</legend>
+				<div class="prio">
+					{#each [1, 2, 3] as const as n (n)}
+						<label>
+							<input type="radio" name="priority" value={n} bind:group={priority} />
+							<Trees count={n} />
+							<span>{messages.wish.priority[n]}</span>
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+		{/if}
 
 		<div class="field">
 			<label for="{id}-price">{m.price} <span class="hint">{m.priceHint}</span></label>
@@ -155,7 +163,7 @@
 
 		<div class="row">
 			<button class="btn" type="submit" disabled={saving}>
-				{saving ? m.saving : wish ? m.submitEdit : m.submitAdd}
+				{saving ? m.saving : idea ? mf.ideaSubmit : wish ? m.submitEdit : m.submitAdd}
 			</button>
 			<button class="btn ghost" type="button" onclick={onclose}>{messages.common.cancel}</button>
 		</div>

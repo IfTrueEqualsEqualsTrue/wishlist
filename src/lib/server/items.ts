@@ -3,8 +3,11 @@
  *
  * Every query here reads only `lists` and `items`. The one exception is `checkBought`, the
  * spoiler check, which asks SQLite whether a claim exists and returns nothing else.
+ *
+ * Relatives can add gift ideas to the list (see `ideas.ts`). Those are `items` rows with a
+ * `suggested_by`, and every owner query here filters them out with `ownerWish`.
  */
-import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db } from './db';
 import { claims, items } from './db/schema';
 import { NotFoundError, ValidationError } from './errors';
@@ -49,7 +52,10 @@ const itemColumns = {
 };
 
 /** Highest priority first, then oldest first. Owner and relatives share this order. */
-const itemOrder = [desc(items.priority), asc(items.createdAt), asc(items.id)];
+export const itemOrder = [desc(items.priority), asc(items.createdAt), asc(items.id)];
+
+/** The owner's own wishes, never the ideas relatives added. */
+export const ownerWish = isNull(items.suggestedBy);
 
 /**
  * Turns what the price field holds into cents: "24", "24,90", "24.9", "1 299 €".
@@ -86,7 +92,8 @@ export function cleanUrl(text: string | null | undefined): string | null {
 	return url.href;
 }
 
-function validateItem(input: ItemInput) {
+/** Trims and checks a wish form. Shared with the relatives' ideas. */
+export function validateItem(input: ItemInput) {
 	const name = cleanLine(input.name);
 	if (!name) throw new ValidationError(messages.item.nameRequired, 'name');
 	if (name.length > ITEM_LIMITS.name) {
@@ -114,19 +121,35 @@ function validateItem(input: ItemInput) {
 	return { name, note, priority, priceCents, url: cleanUrl(input.url) };
 }
 
-/** The list's wishes, in display order. Reads only `items`. */
-export async function listItems(db: Db, scope: OwnerScope | ShareScope): Promise<Item[]> {
+/** The owner's wishes, in display order, without the relatives' ideas. Reads only `items`. */
+export async function listItems(db: Db, owner: OwnerScope): Promise<Item[]> {
 	const rows = await db
 		.select(itemColumns)
 		.from(items)
-		.where(eq(items.listId, scope.listId))
+		.where(and(eq(items.listId, owner.listId), ownerWish))
 		.orderBy(...itemOrder);
 	return rows as Item[];
 }
 
-/** How many wishes the list holds. Reads only `items`. */
+/** Every wish on the list, the relatives' ideas last, with who added each idea. */
+export async function listAllItems(
+	db: Db,
+	share: ShareScope
+): Promise<(Item & { suggestedBy: string | null })[]> {
+	const rows = await db
+		.select({ ...itemColumns, suggestedBy: items.suggestedBy })
+		.from(items)
+		.where(eq(items.listId, share.listId))
+		.orderBy(sql`${items.suggestedBy} IS NOT NULL`, ...itemOrder);
+	return rows as (Item & { suggestedBy: string | null })[];
+}
+
+/** How many wishes the owner has added. Reads only `items`. */
 export async function countItems(db: Db, owner: OwnerScope): Promise<number> {
-	const [{ n }] = await db.select({ n: count() }).from(items).where(eq(items.listId, owner.listId));
+	const [{ n }] = await db
+		.select({ n: count() })
+		.from(items)
+		.where(and(eq(items.listId, owner.listId), ownerWish));
 	return n;
 }
 
@@ -168,7 +191,7 @@ export async function updateItem(
 	const [updated] = await db
 		.update(items)
 		.set({ ...values, updatedAt: now })
-		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId)))
+		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId), ownerWish))
 		.returning(itemColumns);
 	if (!updated) throw new NotFoundError(messages.item.notFound);
 	await touchList(db, owner.listId, now);
@@ -187,7 +210,7 @@ export async function deleteItem(
 ): Promise<void> {
 	const deleted = await db
 		.delete(items)
-		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId)))
+		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId), ownerWish))
 		.returning({ id: items.id });
 	if (deleted.length === 0) throw new NotFoundError(messages.item.notFound);
 	await touchList(db, owner.listId, now);
@@ -207,7 +230,7 @@ export async function checkBought(
 			bought: sql<number>`exists (select 1 from ${claims} where ${claims.itemId} = ${items.id})`
 		})
 		.from(items)
-		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId)));
+		.where(and(eq(items.id, itemId), eq(items.listId, owner.listId), ownerWish));
 	if (!row) throw new NotFoundError(messages.item.notFound);
 	return { bought: row.bought === 1 };
 }

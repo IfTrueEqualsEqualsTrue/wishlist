@@ -2,7 +2,7 @@
 import { asc, eq } from 'drizzle-orm';
 import type { Db } from './db';
 import { claims, interests, items, participants } from './db/schema';
-import { listItems, type Item } from './items';
+import { listAllItems, type Item } from './items';
 import type { ShareScope } from './lists';
 import { listParticipants, type Participant } from './participants';
 
@@ -16,6 +16,13 @@ export interface FamilyItem extends Item {
 		/** Who flagged it, only when the viewer has flagged it too. Empty otherwise. */
 		names: string[];
 	};
+	/** A gift idea a relative added, hidden from the owner. Null for the owner's own wishes. */
+	idea: {
+		/** Who added it. */
+		by: string;
+		/** Whether the viewer added it, and so may remove it. */
+		mine: boolean;
+	} | null;
 }
 
 export interface FamilyView {
@@ -32,7 +39,7 @@ export async function getFamilyView(
 	participantId: string | null
 ): Promise<FamilyView> {
 	const [itemRows, people, claimRows, interestRows] = await Promise.all([
-		listItems(db, share),
+		listAllItems(db, share),
 		listParticipants(db, share),
 		db
 			.select({ itemId: claims.itemId, participantId: claims.participantId })
@@ -52,6 +59,7 @@ export async function getFamilyView(
 	]);
 
 	const me = people.find((p) => p.id === participantId) ?? null;
+	const nameOf = new Map(people.map((p) => [p.id, p.name]));
 	const claimedBy = new Map(claimRows.map((c) => [c.itemId, c.participantId]));
 	const flaggers = new Map<string, { participantId: string; name: string }[]>();
 	for (const row of interestRows) {
@@ -64,7 +72,7 @@ export async function getFamilyView(
 		list: { title: share.title, ownerName: share.ownerName },
 		participants: people,
 		me,
-		items: itemRows.map((item) => {
+		items: itemRows.map(({ suggestedBy, ...item }) => {
 			const claimer = claimedBy.get(item.id);
 			const flagged = flaggers.get(item.id) ?? [];
 			const mine = !!me && flagged.some((f) => f.participantId === me.id);
@@ -75,7 +83,10 @@ export async function getFamilyView(
 					count: flagged.length,
 					mine,
 					names: mine ? flagged.map((f) => f.name) : []
-				}
+				},
+				idea: suggestedBy
+					? { by: nameOf.get(suggestedBy) ?? '', mine: suggestedBy === me?.id }
+					: null
 			};
 		})
 	};

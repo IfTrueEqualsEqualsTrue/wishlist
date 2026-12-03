@@ -249,6 +249,20 @@
 	align-self: center;
 }
 
+/* A relative's gift idea: who added it, above the name. The owner never sees these tags. */
+.idea-by {
+	margin: 0;
+	font: 600 var(--step--1) / 1.2 var(--body);
+	color: var(--kraft-ink-2);
+	font-style: italic;
+}
+.linkish.on-kraft {
+	color: var(--kraft-ink-2);
+}
+.linkish.on-kraft:hover {
+	color: var(--kraft-ink);
+}
+
 /* Back of tag: taken by someone else. Text sits in the top-left quadrant, clear of the ribbon. */
 .tag.back {
 	background-color: var(--kraft-back);

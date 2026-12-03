@@ -238,7 +238,7 @@ describe('two lists in one database', () => {
 	it('deleting one list leaves the other untouched', async () => {
 		const { a, b } = await twoLists();
 		await deleteList(t.db, a.owner);
-		expect(await listItems(t.db, b.share)).toHaveLength(3);
+		expect(await listItems(t.db, b.owner)).toHaveLength(3);
 		expect((await getFamilyView(t.db, b.share, null)).participants).toHaveLength(2);
 	});
 });

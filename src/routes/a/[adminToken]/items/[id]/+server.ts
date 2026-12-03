@@ -3,7 +3,7 @@ import { json } from '@sveltejs/kit';
 import { db as getDb, errorResponse, notFoundResponse, readJsonObject } from '#lib/server/http.ts';
 import { deleteItem, updateItem } from '#lib/server/items.ts';
 import { resolveAdminToken } from '#lib/server/lists.ts';
-import { readItemInput } from '../item-input.ts';
+import { readItemInput } from '#lib/server/item-input.ts';
 import type { RequestHandler } from './$types';
 
 /** 200 with the updated wish; 422 for a wrong form; 404 for a wish not on this list. */
